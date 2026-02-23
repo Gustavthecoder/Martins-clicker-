@@ -1,0 +1,2894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Eclipse Universe</title>
+<style>
+:root{
+  /* Theme: deep navy + neon accents + gold rewards */
+  --bg:#070A12;
+  --bg2:#050711;
+  --panel:#0C1226;
+  --panel2:#070D1F;
+  --border: rgba(255,255,255,.08);
+  --text:#EAF0FF;
+  --muted: rgba(234,240,255,.68);
+
+  --teal:#36F6D2;
+  --teal2:#00D7FF;
+  --purple:#A176FF;
+  --purple2:#6C5BFF;
+  --gold:#FFD36A;
+  --good:#39E58C;
+  --bad:#FF4E6A;
+  --warn:#FFC93A;
+
+  --shadow: rgba(0,0,0,.65);
+}
+
+*{box-sizing:border-box}
+html,body{height:100%; margin:0}
+body{
+  background: radial-gradient(circle at 25% 0%, rgba(161,118,255,.20), transparent 45%),
+              radial-gradient(circle at 75% 0%, rgba(54,246,210,.18), transparent 45%),
+              linear-gradient(180deg, var(--bg), var(--bg2));
+  color:var(--text);
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+
+header{
+  flex:0 0 auto;
+  padding:12px 14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  border-bottom:1px solid var(--border);
+  background: linear-gradient(180deg, rgba(12,18,38,.92), rgba(7,10,18,.86));
+  backdrop-filter: blur(8px);
+}
+
+.brand{
+  display:flex; align-items:center; gap:10px;
+  padding:8px 10px;
+  border-radius:16px;
+  border:1px solid var(--border);
+  background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+  box-shadow: 0 0 24px rgba(0,0,0,.35);
+}
+.brand .orb{
+  width:12px; height:12px; border-radius:50%;
+  background: radial-gradient(circle, var(--gold), var(--purple2));
+  box-shadow: 0 0 18px rgba(255,211,106,.35), 0 0 24px rgba(161,118,255,.25);
+}
+.brand b{
+  letter-spacing:.6px;
+  background: linear-gradient(90deg, var(--teal), var(--purple));
+  -webkit-background-clip:text;
+  background-clip:text;
+  color: transparent;
+}
+.brand .sub{ color:var(--muted); font-size:12px; margin-left:6px; }
+
+nav{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+nav button{
+  border:1px solid var(--border);
+  background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+  color: var(--text);
+  padding:8px 12px;
+  border-radius:14px;
+  cursor:pointer;
+  transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+}
+nav button:hover{
+  transform: translateY(-1px);
+  border-color: rgba(54,246,210,.40);
+  box-shadow: 0 0 18px rgba(54,246,210,.12);
+}
+nav button.active{
+  border-color: rgba(161,118,255,.55);
+  box-shadow: 0 0 18px rgba(161,118,255,.18);
+}
+
+.pills{
+  display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end; align-items:center;
+}
+.pill{
+  border:1px solid var(--border);
+  background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+  border-radius:999px;
+  padding:8px 10px;
+  display:flex; align-items:center; gap:10px;
+  box-shadow: 0 0 18px rgba(0,0,0,.35);
+  white-space:nowrap;
+}
+.pill .label{ color:var(--muted); font-size:12px; }
+.pill .value{ color:var(--gold); font-weight:800; }
+.pill button{
+  border:1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  padding:6px 10px;
+  border-radius:999px;
+  cursor:pointer;
+  transition:.12s;
+}
+.pill button:hover{
+  border-color: rgba(255,211,106,.45);
+  box-shadow: 0 0 18px rgba(255,211,106,.10);
+}
+
+#content{
+  flex:1 1 auto;
+  min-height:0;
+  overflow:hidden;
+}
+.view{
+  display:none;
+  height:100%;
+  overflow:auto;
+  padding:16px;
+}
+.view.active{
+  display:block;
+  animation: fade .14s ease;
+}
+@keyframes fade{
+  from{opacity:0; transform: translateY(4px);}
+  to{opacity:1; transform: translateY(0);}
+}
+
+h2{ margin:0 0 8px 0; }
+.muted{ color:var(--muted); }
+
+.panel{
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:14px;
+  background: linear-gradient(180deg, rgba(12,18,38,.88), rgba(7,13,31,.82));
+  box-shadow: 0 0 30px var(--shadow);
+}
+
+.layout-2{
+  display:grid;
+  grid-template-columns: 1.25fr .75fr;
+  gap:12px;
+}
+@media(max-width:1100px){
+  .layout-2{ grid-template-columns: 1fr; }
+}
+.grid{
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap:12px;
+}
+
+.card{
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:14px;
+  background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+  box-shadow: 0 0 24px rgba(0,0,0,.25);
+  transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+}
+.card:hover{
+  transform: translateY(-2px);
+  border-color: rgba(54,246,210,.22);
+  box-shadow: 0 0 28px rgba(54,246,210,.10);
+}
+.card h3{ margin:0 0 8px 0; }
+
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  border-radius:16px;
+  padding:10px 14px;
+  border:1px solid var(--border);
+  color:var(--text);
+  background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+  cursor:pointer;
+  user-select:none;
+  transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+}
+.btn:hover{
+  transform: translateY(-1px);
+  border-color: rgba(54,246,210,.35);
+  box-shadow: 0 0 18px rgba(54,246,210,.10);
+}
+.btn.primary{
+  border:none;
+  color:#061018;
+  font-weight:900;
+  background: radial-gradient(circle at 20% 20%, var(--gold), var(--teal2));
+  box-shadow: 0 0 30px rgba(255,211,106,.16), 0 0 30px rgba(0,215,255,.12);
+}
+.btn.primary:hover{ transform: translateY(-1px) scale(1.01); }
+.btn.danger{
+  border-color: rgba(255,78,106,.38);
+}
+.btn.danger:hover{
+  border-color: rgba(255,78,106,.62);
+  box-shadow: 0 0 18px rgba(255,78,106,.12);
+}
+input,select{
+  width:100%;
+  border-radius:16px;
+  padding:10px 12px;
+  border:1px solid var(--border);
+  background: rgba(0,0,0,.20);
+  color: var(--text);
+  outline:none;
+}
+
+.chips{ display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
+.chip{
+  border:1px solid var(--border);
+  border-radius:999px;
+  padding:8px 10px;
+  background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+  color:var(--muted);
+  font-size:13px;
+}
+.chip b{ color: var(--text); }
+
+.gameWrap{
+  margin-top:12px;
+  height: clamp(520px, 72vh, 860px);
+  border-radius:18px;
+  overflow:hidden;
+  border:1px solid var(--border);
+  background: rgba(0,0,0,.20);
+  box-shadow: 0 0 30px rgba(0,0,0,.55);
+}
+canvas{ width:100%; height:100%; display:block; }
+
+.casinoTitle{
+  background: linear-gradient(90deg, var(--purple), var(--teal));
+  -webkit-background-clip:text;
+  background-clip:text;
+  color: transparent;
+}
+.casinoCard{
+  border-color: rgba(161,118,255,.25);
+}
+.casinoCard:hover{
+  border-color: rgba(161,118,255,.55);
+  box-shadow: 0 0 28px rgba(161,118,255,.12);
+}
+
+.mineLayout{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media(max-width:1000px){ .mineLayout{ grid-template-columns: 1fr; } }
+.mineGrid{
+  display:grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap:10px;
+}
+.tile{
+  aspect-ratio:1/1;
+  border-radius:16px;
+  border:1px solid rgba(161,118,255,.25);
+  background: linear-gradient(180deg, rgba(161,118,255,.07), rgba(0,0,0,.22));
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer;
+  transition: transform .08s ease, border-color .12s ease, box-shadow .12s ease;
+  font-weight:900;
+  font-size:18px;
+  user-select:none;
+}
+.tile:hover{
+  transform: translateY(-1px);
+  border-color: rgba(54,246,210,.35);
+  box-shadow: 0 0 18px rgba(54,246,210,.10);
+}
+.tile.disabled{ opacity:.55; cursor:not-allowed; }
+.tile.revealed.safe{ border-color: rgba(57,229,140,.55); box-shadow: 0 0 18px rgba(57,229,140,.10); }
+.tile.revealed.mine{ border-color: rgba(255,78,106,.55); box-shadow: 0 0 18px rgba(255,78,106,.12); }
+
+.toastWrap{
+  position:fixed;
+  right:16px; bottom:16px;
+  display:flex; flex-direction:column; gap:10px;
+  z-index:9999;
+  pointer-events:none;
+}
+.toast{
+  pointer-events:none;
+  min-width:280px; max-width:420px;
+  padding:12px 14px;
+  border-radius:16px;
+  border:1px solid rgba(54,246,210,.25);
+  background: linear-gradient(180deg, rgba(12,18,38,.92), rgba(7,13,31,.86));
+  box-shadow: 0 0 24px rgba(0,0,0,.55);
+  animation: pop .16s ease;
+}
+@keyframes pop{
+  from{opacity:0; transform: translateY(10px) scale(.985);}
+  to{opacity:1; transform: translateY(0) scale(1);}
+}
+.toast .t{ font-weight:900; color: var(--teal); }
+.toast .d{ color: var(--muted); font-size:13px; margin-top:4px; }
+
+.gustav{
+  pointer-events:none;
+  position:fixed;
+  left:50%; top:16px;
+  transform: translateX(-50%) translateY(-10px);
+  opacity:0;
+  transition: opacity .25s ease, transform .25s ease;
+  padding:10px 14px;
+  border-radius:999px;
+  border:1px solid rgba(255,211,106,.35);
+  background: linear-gradient(180deg, rgba(12,18,38,.92), rgba(7,13,31,.86));
+  box-shadow: 0 0 24px rgba(255,211,106,.10);
+  z-index:9998;
+  white-space:nowrap;
+}
+.gustav.show{
+  opacity:1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.modalBackdrop{
+  position:fixed; inset:0;
+  display:none;
+  align-items:center; justify-content:center;
+  padding:16px;
+  background: rgba(0,0,0,.72);
+  z-index:9997;
+}
+.modalBackdrop.show{ display:flex; }
+.modal{
+  width: min(980px, 100%);
+  border-radius:18px;
+  border:1px solid var(--border);
+  background: linear-gradient(180deg, rgba(12,18,38,.95), rgba(7,13,31,.92));
+  box-shadow: 0 0 34px rgba(0,0,0,.75);
+  padding:14px;
+}
+.modal h3{ margin:0 0 10px 0; }
+.row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.row.between{ justify-content:space-between; }
+.list{ display:flex; flex-direction:column; gap:10px; }
+.itemRow{
+  display:flex; justify-content:space-between; align-items:center; gap:12px;
+  padding:10px 12px;
+  border:1px solid var(--border);
+  border-radius:16px;
+  background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+}
+
+.rarity-Common{ color: rgba(234,240,255,.75); }
+.rarity-Uncommon{ color: rgba(54,246,210,.85); }
+.rarity-Rare{ color: rgba(0,215,255,.88); }
+.rarity-Epic{ color: rgba(161,118,255,.9); }
+.rarity-Legendary{ color: rgba(255,211,106,.95); }
+
+.smallhint{
+  opacity:.18;
+  font-size:11px;
+  user-select:none;
+  margin-top:6px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+    <div class="brand" title="Eclipse Universe">
+      <div class="orb"></div>
+      <div><b>ECLIPSE</b><span class="sub">Universe</span></div>
+    </div>
+
+    <nav>
+      <button id="tabGame" class="active" onclick="UI.show('game')">🎮 Game</button>
+      <button id="tabCasino" onclick="UI.show('casino')">🎰 Casino</button>
+      <button id="tabWork" onclick="UI.show('work')">💼 Work</button>
+      <button id="tabMarket" onclick="UI.show('market')">🛒 Market</button>
+      <button id="tabStats" onclick="UI.show('stats')">📊 Stats</button>
+      <button id="tabProgress" onclick="UI.show('progress')">🏆 Progress</button>
+      <button id="tabRebirth" onclick="UI.show('rebirth')">🔁 Rebirth</button>
+    </nav>
+  </div>
+
+  <div class="pills">
+    <div class="pill">
+      <span class="label">Slot</span>
+      <span class="value" id="slotLabel">#1</span>
+      <button onclick="Slots.open()">Change</button>
+    </div>
+
+    <div class="pill">
+      <span class="label">Coins</span>
+      <span class="value" id="coins">0</span>
+    </div>
+
+    <div class="pill">
+      <span class="label">x Mult</span>
+      <span class="value" id="mult">1.00</span>
+    </div>
+
+    <div class="pill">
+      <span class="label">Sound</span>
+      <button id="soundBtn" onclick="Audio.toggle()">On</button>
+    </div>
+  </div>
+</header>
+
+<div id="content">
+  <!-- GAME -->
+  <section id="game" class="view active">
+    <div class="layout-2">
+      <div class="panel">
+        <div class="row between" style="align-items:flex-end;">
+          <div>
+            <h2>Orb Catcher: Boss Mode</h2>
+            <div class="muted">Catch orbs to earn coins and charge shots. Boss spawns, you shoot with SPACE. Rewards scale with your Rebirth multiplier.</div>
+            <div class="smallhint">v i r k l u n d</div>
+          </div>
+          <div class="row">
+            <button class="btn" onclick="Game.resetRun()">Reset Run</button>
+            <button class="btn" onclick="Game.pauseToggle()"><span id="pauseLabel">Pause</span></button>
+          </div>
+        </div>
+
+        <div class="gameWrap">
+          <canvas id="gameCanvas"></canvas>
+        </div>
+
+        <div class="chips">
+          <div class="chip">Streak: <b id="streak">0</b></div>
+          <div class="chip">Shots: <b id="shots">0</b></div>
+          <div class="chip">Boss: <b id="bossState">—</b></div>
+          <div class="chip">Best Streak: <b id="bestStreak">0</b></div>
+          <div class="chip">Total Catches: <b id="totalCatches">0</b></div>
+        </div>
+
+        <div class="muted" style="margin-top:10px;">
+          Controls: <b>A/D</b> or <b>←/→</b> move · <b>SPACE</b> shoot during boss · <b>C</b> quick-claim daily
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 style="margin-bottom:2px;">Daily</h2>
+        <div class="muted">Rewards + quests refresh daily per save slot.</div>
+
+        <div class="card" style="margin-top:10px;">
+          <h3 style="margin:0 0 6px 0;">🎁 Daily Reward</h3>
+          <div class="muted" id="dailyText">—</div>
+          <button class="btn primary" id="claimBtn" onclick="Daily.claim()">Claim</button>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <h3 style="margin:0 0 6px 0;">🧾 Daily Quests</h3>
+          <div class="list" id="questList" style="margin-top:10px;"></div>
+          <div class="row between" style="margin-top:10px;">
+            <button class="btn" onclick="Daily.rerollQuests()">Reroll (daily)</button>
+            <button class="btn primary" onclick="Daily.claimQuestRewards()">Claim Quest Rewards</button>
+          </div>
+          <div class="smallhint">8600</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CASINO -->
+  <section id="casino" class="view">
+    <div class="panel">
+      <div class="row between" style="align-items:flex-end;">
+        <div>
+          <h2 class="casinoTitle">Casino Arcade</h2>
+          <div class="muted">You choose your bet. Mines is risk vs reward. All payouts scale with your multiplier.</div>
+        </div>
+        <div style="width:min(360px,100%);">
+          <label class="muted">Bet</label>
+          <input id="bet" type="number" min="1" value="50"/>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:12px;">
+        <div class="card casinoCard" onclick="Casino.open('mines')"><h3>💣 Minefield</h3><div class="muted">Grid UI, cashout anytime.</div></div>
+        <div class="card casinoCard" onclick="Casino.open('coin')"><h3>🪙 Coin Flip</h3><div class="muted">Heads / Tails</div></div>
+        <div class="card casinoCard" onclick="Casino.open('dice')"><h3>🎲 Dice Guess</h3><div class="muted">Pick 1–6</div></div>
+        <div class="card casinoCard" onclick="Casino.open('highlow')"><h3>🎯 High / Low</h3><div class="muted">Low 1–5, High 6–10</div></div>
+        <div class="card casinoCard" onclick="Casino.open('number10')"><h3>🔢 Guess 1–10</h3><div class="muted">Big payout</div></div>
+        <div class="card casinoCard" onclick="Casino.open('oddEven')"><h3>⚖️ Odd / Even</h3><div class="muted">Pick odd/even</div></div>
+        <div class="card casinoCard" onclick="Casino.open('color')"><h3>🎨 Red / Blue</h3><div class="muted">50/50</div></div>
+        <div class="card casinoCard" onclick="Casino.open('sum2dice')"><h3>➕ Sum of 2 Dice</h3><div class="muted">2–12</div></div>
+        <div class="card casinoCard" onclick="Casino.open('range')"><h3>📏 In Range</h3><div class="muted">Choose min/max</div></div>
+        <div class="card casinoCard" onclick="Casino.open('pattern')"><h3>🧠 Pattern</h3><div class="muted">Solve quick sequences</div></div>
+      </div>
+
+      <div class="panel" style="margin-top:12px;">
+        <h3 id="casinoTitle" style="margin:0 0 8px 0;">Pick a game</h3>
+        <div id="casinoBody" class="muted">Click a game above.</div>
+        <div id="casinoResult" style="margin-top:10px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK -->
+  <section id="work" class="view">
+    <div class="layout-2">
+      <div class="panel" style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+        <h2>Work</h2>
+        <div class="muted" style="text-align:center; max-width: 520px;">
+          Big button, clean dopamine. Earnings scale with Rebirth multiplier.
+        </div>
+
+        <button class="btn primary" style="width:320px;height:320px;border-radius:999px;font-size:40px;margin-top:14px;"
+                onclick="Work.click()">
+          WORK
+        </button>
+
+        <div class="chips" style="justify-content:center;">
+          <div class="chip">Per Click: <b id="workPerClick">1</b></div>
+          <div class="chip">Per Second: <b id="workPerSec">0</b></div>
+          <div class="chip">Clicks: <b id="workClicks">0</b></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 style="margin-bottom:2px;">Upgrades</h2>
+        <div class="muted">Buy upgrades with coins. Overtime doubles click income briefly.</div>
+
+        <div class="list" style="margin-top:12px;">
+          <div class="itemRow">
+            <div>
+              <b>Click Power</b>
+              <div class="muted" style="font-size:13px;">More coins per click.</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="muted" style="font-size:13px;">Level <b id="clickLvl">1</b></div>
+              <button class="btn" onclick="Work.upgradeClick()">Upgrade (<span id="clickCost">50</span>)</button>
+            </div>
+          </div>
+
+          <div class="itemRow">
+            <div>
+              <b>Passive Income</b>
+              <div class="muted" style="font-size:13px;">Earn coins every second.</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="muted" style="font-size:13px;">Level <b id="passiveLvl">0</b></div>
+              <button class="btn" onclick="Work.upgradePassive()">Upgrade (<span id="passiveCost">120</span>)</button>
+            </div>
+          </div>
+
+          <div class="itemRow">
+            <div>
+              <b>Overtime Mode</b>
+              <div class="muted" style="font-size:13px;">10s boost, cooldown-based.</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="muted" style="font-size:13px;">Ready: <b id="otReady">Yes</b></div>
+              <button class="btn primary" onclick="Work.overtime()">Activate</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="smallhint" title="You found a hint.">Virklund…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARKET -->
+  <section id="market" class="view">
+    <div class="layout-2">
+      <div class="panel">
+        <div class="row between" style="align-items:flex-end;">
+          <div>
+            <h2>Market</h2>
+            <div class="muted">
+              Prices drift over time. Click an item to view its chart. Buy items for buffs; sell at 90% of current price.
+            </div>
+          </div>
+          <div class="row">
+            <button class="btn" onclick="Market.forceTick()">Force Tick</button>
+            <button class="btn" onclick="Market.resetHistory()">Reset Charts</button>
+          </div>
+        </div>
+
+        <div class="grid" id="marketGrid" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Inventory</h2>
+        <div class="muted">Buffs apply when bought. Selling removes the item from your inventory (buffs remain only if “permanent”).</div>
+        <div class="list" id="invList" style="margin-top:12px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section id="stats" class="view">
+    <div class="panel">
+      <h2>Stats</h2>
+      <div class="muted">These stats are per save slot (Rebirth resets some, keeps others).</div>
+
+      <div class="grid" style="margin-top:12px;">
+        <div class="card"><h3>Economy</h3><div class="muted" id="statEconomy">—</div></div>
+        <div class="card"><h3>Game</h3><div class="muted" id="statGame">—</div></div>
+        <div class="card"><h3>Casino</h3><div class="muted" id="statCasino">—</div></div>
+        <div class="card"><h3>Market</h3><div class="muted" id="statMarket">—</div></div>
+        <div class="card"><h3>Work</h3><div class="muted" id="statWork">—</div></div>
+        <div class="card"><h3>Time</h3><div class="muted" id="statTime">—</div></div>
+      </div>
+
+      <div class="smallhint">8600 · north-west</div>
+    </div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section id="progress" class="view">
+    <div class="layout-2">
+      <div class="panel">
+        <h2>Achievements</h2>
+        <div class="muted">Unlocks are permanent per slot.</div>
+        <div class="list" id="achList" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Milestones</h2>
+        <div class="muted">Claim rewards when ready.</div>
+        <div class="list" id="mileList" style="margin-top:12px;"></div>
+
+        <div class="card" style="margin-top:12px;">
+          <h3 style="margin:0 0 8px 0;">Save / Export</h3>
+          <div class="muted">3 local save slots. Export/import for backups.</div>
+          <div class="row" style="margin-top:10px;">
+            <button class="btn" onclick="Slots.exportSlot()">Export Slot</button>
+            <button class="btn" onclick="Slots.importSlot()">Import Slot</button>
+            <button class="btn danger" onclick="Slots.hardReset()">Hard Reset Slot</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REBIRTH -->
+  <section id="rebirth" class="view">
+    <div class="panel">
+      <h2>Rebirth</h2>
+      <div class="muted">
+        Rebirth resets your coins + most progression, but increases a permanent multiplier for all earnings.
+        Use it when you can afford to restart stronger.
+      </div>
+
+      <div class="grid" style="margin-top:12px;">
+        <div class="card">
+          <h3>Current</h3>
+          <div class="muted" id="rebirthCurrent">—</div>
+        </div>
+        <div class="card">
+          <h3>After Rebirth</h3>
+          <div class="muted" id="rebirthNext">—</div>
+        </div>
+        <div class="card">
+          <h3>Warning</h3>
+          <div class="muted">This cannot be undone (unless you exported a save).</div>
+          <button class="btn danger" style="margin-top:10px;" onclick="Rebirth.do()">🔁 Rebirth Now</button>
+        </div>
+      </div>
+
+      <div class="smallhint">Virklund, 8600</div>
+    </div>
+  </section>
+</div>
+
+<!-- TOASTS + GUSTAV -->
+<div class="toastWrap" id="toasts"></div>
+<div class="gustav" id="gustav"></div>
+
+<!-- SAVE SLOT MODAL -->
+<div class="modalBackdrop" id="slotModal">
+  <div class="modal">
+    <div class="row between">
+      <h3>Choose Save Slot</h3>
+      <button class="btn" onclick="Slots.close()">Close</button>
+    </div>
+    <div class="muted" style="margin-bottom:12px;">Each slot has its own coins, market history, achievements, dailies, etc.</div>
+    <div class="grid" id="slotGrid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));"></div>
+  </div>
+</div>
+
+<!-- MARKET CHART MODAL -->
+<div class="modalBackdrop" id="chartModal">
+  <div class="modal">
+    <div class="row between">
+      <h3 id="chartTitle">Item Chart</h3>
+      <button class="btn" onclick="Chart.close()">Close</button>
+    </div>
+    <div class="muted" id="chartDesc" style="margin-bottom:10px;">—</div>
+    <div class="panel" style="padding:10px;">
+      <canvas id="chartCanvas" width="900" height="340" style="width:100%; height:auto; border-radius:14px;"></canvas>
+    </div>
+    <div class="muted" style="margin-top:10px;">Tip: prices drift every minute, and also when you click “Force Tick”.</div>
+  </div>
+</div>
+
+<script>
+/* =========================
+   UTIL
+========================= */
+const Util = {
+  now: () => Date.now(),
+  clamp: (v,a,b)=>Math.max(a,Math.min(b,v)),
+  randi: (a,b)=>Math.floor(a+Math.random()*(b-a+1)),
+  rand: (a,b)=>a+Math.random()*(b-a),
+  pick: (arr)=>arr[Math.floor(Math.random()*arr.length)],
+  fmt: (n)=>Math.floor(n).toLocaleString("en-US"),
+  dayKey: ()=>{
+    const d=new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  },
+  prettyTime: (ms)=>{
+    const s=Math.floor(ms/1000);
+    const h=Math.floor(s/3600);
+    const m=Math.floor((s%3600)/60);
+    const ss=s%60;
+    return `${h}h ${m}m ${ss}s`;
+  }
+};
+
+/* =========================
+   AUDIO (WebAudio, no files)
+========================= */
+const Audio = (() => {
+  let enabled = true;
+  let ctx = null;
+
+  function ensure(){
+    if(!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  function tone(type, freq, dur, vol){
+    if(!enabled) return;
+    ensure();
+    if(ctx.state==="suspended") ctx.resume();
+    const o=ctx.createOscillator();
+    const g=ctx.createGain();
+    o.type=type;
+    o.frequency.value=freq;
+    g.gain.value=vol;
+    o.connect(g).connect(ctx.destination);
+    o.start();
+    o.stop(ctx.currentTime+dur);
+  }
+  function noise(dur=0.12, vol=0.08){
+    if(!enabled) return;
+    ensure();
+    if(ctx.state==="suspended") ctx.resume();
+    const len = Math.floor(ctx.sampleRate*dur);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for(let i=0;i<len;i++) data[i] = (Math.random()*2-1) * (1 - i/len);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const g=ctx.createGain();
+    g.gain.value=vol;
+    src.connect(g).connect(ctx.destination);
+    src.start();
+  }
+
+  const click=()=>tone("square", 900, .03, .035);
+  const win=()=>{ tone("triangle", 740, .08, .06); tone("triangle", 980, .09, .05); };
+  const lose=()=>tone("sawtooth", 220, .12, .05);
+  const cash=()=>{ tone("sine", 520, .06, .045); tone("sine", 740, .07, .05); };
+  const boom=()=>{ noise(.14,.08); tone("sawtooth", 130, .13, .05); };
+  const bossHit=()=>tone("square", 320, .05, .045);
+  const bossDown=()=>{ win(); tone("triangle", 360, .18, .045); };
+
+  function toggle(){
+    enabled=!enabled;
+    document.getElementById("soundBtn").textContent = enabled ? "On" : "Off";
+    if(enabled) click();
+  }
+  return {toggle, click, win, lose, cash, boom, bossHit, bossDown, get enabled(){return enabled;}};
+})();
+
+/* =========================
+   UI
+========================= */
+const UI = (() => {
+  function show(id){
+    Audio.click();
+    document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+
+    document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+    const map={game:"tabGame",casino:"tabCasino",work:"tabWork",market:"tabMarket",stats:"tabStats",progress:"tabProgress",rebirth:"tabRebirth"};
+    document.getElementById(map[id]).classList.add("active");
+
+    if(id==="casino") Casino.render();
+    if(id==="market") Market.render();
+    if(id==="stats") Stats.render();
+    if(id==="progress") Progress.render();
+    if(id==="rebirth") Rebirth.render();
+    if(id==="game") Game.resize();
+  }
+
+  function toast(t,d){
+    const wrap=document.getElementById("toasts");
+    const div=document.createElement("div");
+    div.className="toast";
+    div.innerHTML = `<div class="t">${t}</div><div class="d">${d}</div>`;
+    wrap.appendChild(div);
+    setTimeout(()=>div.remove(), 3600);
+  }
+
+  function gustavPopup(text){
+    const el=document.getElementById("gustav");
+    el.textContent=text;
+    el.classList.add("show");
+    setTimeout(()=>el.classList.remove("show"), 2400);
+  }
+
+  return {show, toast, gustavPopup};
+})();
+
+/* =========================
+   SAVE SLOTS (v2 key)
+========================= */
+const Slots = (() => {
+  const KEY="EU_SAVE_SLOTS_v2";
+  const COUNT=3;
+  let current=0;
+
+  function blankState(){
+    return {
+      meta: { createdAt: Util.now(), lastPlayedAt: Util.now(), playtimeMs: 0, lastTickAt: Util.now() },
+      coins: 0,
+      lifetime: { earned: 0, spent: 0 },
+      rebirth: { count: 0, mult: 1.0 },
+      stats: {
+        totalCatches: 0,
+        bestStreak: 0,
+        bossesDefeated: 0,
+        bossHits: 0,
+        casinoWins: 0,
+        casinoLosses: 0,
+        mineBestCashout: 0,
+        workClicks: 0,
+        marketTrades: 0,
+      },
+      work: { clickLvl: 1, passiveLvl: 0, overtimeReadyAt: 0 },
+      daily: { lastClaimDay:"", lastQuestDay:"", quests:[], questClaimed:{}, dailyStreak:0, rerolledDay:"" },
+      achievements: {},
+      milestones: {},
+      inventory: [],
+
+      market: {
+        // per-item: {price, vol, drift, hist:[{t,p}]}
+        items: {},
+        lastUpdateAt: Util.now()
+      },
+
+      buffs: {
+        widen:false, magnet:false, bossDmg:false, insurance:false, workBoost:false
+      }
+    };
+  }
+
+  function loadAll(){
+    const raw=localStorage.getItem(KEY);
+    if(!raw){
+      const slots=Array.from({length:COUNT}, ()=>blankState());
+      localStorage.setItem(KEY, JSON.stringify({current:0, slots}));
+      return {current:0, slots};
+    }
+    try{
+      const parsed=JSON.parse(raw);
+      if(!parsed.slots || parsed.slots.length!==COUNT) throw new Error("bad");
+      return parsed;
+    }catch{
+      const slots=Array.from({length:COUNT}, ()=>blankState());
+      localStorage.setItem(KEY, JSON.stringify({current:0, slots}));
+      return {current:0, slots};
+    }
+  }
+
+  function saveAll(all){ localStorage.setItem(KEY, JSON.stringify(all)); }
+
+  function getState(){
+    const all=loadAll();
+    current=all.current ?? 0;
+    return all.slots[current];
+  }
+  function setState(s){
+    const all=loadAll();
+    all.current=current;
+    all.slots[current]=s;
+    saveAll(all);
+  }
+  function setCurrent(idx){
+    const all=loadAll();
+    all.current=idx;
+    all.slots[idx].meta.lastPlayedAt=Util.now();
+    saveAll(all);
+    current=idx;
+    App.loadFromSlot();
+  }
+  function getCurrentIndex(){
+    const all=loadAll(); return all.current ?? 0;
+  }
+
+  function open(){
+    const modal=document.getElementById("slotModal");
+    const grid=document.getElementById("slotGrid");
+    const all=loadAll();
+
+    grid.innerHTML="";
+    all.slots.forEach((s, idx)=>{
+      const div=document.createElement("div");
+      div.className="card";
+      const created=new Date(s.meta.createdAt).toLocaleString();
+      const played=new Date(s.meta.lastPlayedAt).toLocaleString();
+      div.innerHTML = `
+        <h3 style="margin:0 0 6px 0;">Slot #${idx+1}</h3>
+        <div class="muted">Coins: <b>${Util.fmt(s.coins)}</b> · Mult: <b>x${s.rebirth.mult.toFixed(2)}</b> · Rebirths: <b>${s.rebirth.count}</b></div>
+        <div class="muted" style="margin-top:6px;">Created: ${created}</div>
+        <div class="muted">Last played: ${played}</div>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn primary" data-load>Load</button>
+          <button class="btn danger" data-reset>Reset</button>
+        </div>
+      `;
+      div.querySelector("[data-load]").onclick=()=>{ Audio.click(); setCurrent(idx); close(); };
+      div.querySelector("[data-reset]").onclick=()=>{
+        Audio.click();
+        if(confirm(`Reset Slot #${idx+1}? This wipes everything in that slot.`)){
+          const all2=loadAll();
+          all2.slots[idx]=blankState();
+          saveAll(all2);
+          if(all2.current===idx) App.loadFromSlot();
+          open();
+        }
+      };
+      grid.appendChild(div);
+    });
+
+    modal.classList.add("show");
+  }
+  function close(){ document.getElementById("slotModal").classList.remove("show"); }
+
+  function exportSlot(){
+    const all=loadAll();
+    const s=all.slots[all.current];
+    const json=JSON.stringify(s);
+    navigator.clipboard?.writeText(json).then(()=>{
+      UI.toast("Exported", "Slot copied to clipboard.");
+      Audio.cash();
+    }).catch(()=>prompt("Copy this JSON:", json));
+  }
+  function importSlot(){
+    const json=prompt("Paste slot JSON to import into CURRENT slot:");
+    if(!json) return;
+    try{
+      const obj=JSON.parse(json);
+      if(typeof obj.coins!=="number" || !obj.market) throw new Error("bad");
+      const all=loadAll();
+      all.slots[all.current]=obj;
+      all.slots[all.current].meta.lastPlayedAt=Util.now();
+      saveAll(all);
+      App.loadFromSlot();
+      UI.toast("Imported", "Slot replaced.");
+      Audio.cash();
+    }catch{
+      alert("Invalid JSON.");
+    }
+  }
+  function hardReset(){
+    if(!confirm("Hard reset CURRENT slot?")) return;
+    const all=loadAll();
+    all.slots[all.current]=blankState();
+    saveAll(all);
+    App.loadFromSlot();
+    UI.toast("Reset", "Current slot wiped.");
+    Audio.click();
+  }
+
+  return {open, close, exportSlot, importSlot, hardReset, getState, setState, getCurrentIndex};
+})();
+
+/* =========================
+   APP STATE + ECONOMY
+========================= */
+const App = (() => {
+  let S=null;
+
+  function loadFromSlot(){
+    S=Slots.getState();
+    document.getElementById("slotLabel").textContent = `#${Slots.getCurrentIndex()+1}`;
+    renderTop();
+
+    // ensure daily
+    Daily.ensureDay();
+    Daily.syncUI();
+
+    // market init
+    Market.ensureInit();
+
+    // sync UI modules
+    Work.syncUI();
+    Achievements.evaluate();
+    Progress.render();
+    Stats.render();
+    Rebirth.render();
+
+    // game stat labels
+    document.getElementById("bestStreak").textContent = S.stats.bestStreak;
+    document.getElementById("totalCatches").textContent = S.stats.totalCatches;
+  }
+
+  function save(){
+    if(!S) return;
+    Slots.setState(S);
+  }
+
+  function mult(){ return S?.rebirth?.mult ?? 1; }
+
+  function renderTop(){
+    document.getElementById("coins").textContent = Util.fmt(S.coins);
+    document.getElementById("mult").textContent = (mult()).toFixed(2);
+  }
+
+  function addCoins(amount, source=""){
+    if(!Number.isFinite(amount)) return;
+    const val = amount;
+    S.coins = Math.max(0, S.coins + val);
+    if(val > 0) S.lifetime.earned += val;
+    if(val < 0) S.lifetime.spent += Math.abs(val);
+    renderTop();
+    save();
+  }
+
+  function spend(cost){
+    cost = Math.floor(cost);
+    if(S.coins < cost) return false;
+    S.coins -= cost;
+    S.lifetime.spent += cost;
+    renderTop();
+    save();
+    return true;
+  }
+
+  function canAfford(cost){ return S.coins >= cost; }
+  function state(){ return S; }
+
+  // playtime tracking
+  setInterval(()=>{
+    if(!S) return;
+    const now=Util.now();
+    const dt = now - (S.meta.lastTickAt || now);
+    S.meta.lastTickAt = now;
+    S.meta.playtimeMs = (S.meta.playtimeMs || 0) + Math.max(0, Math.min(dt, 10_000));
+    save();
+  }, 2000);
+
+  return {loadFromSlot, save, addCoins, spend, canAfford, state, mult, renderTop};
+})();
+
+/* =========================
+   GUSTAV POPUPS
+========================= */
+const Gustav = (() => {
+  const lines = [
+    "Gustav is built different 🧠✨",
+    "Gustav’s timing is unreal.",
+    "That was clean, Gustav.",
+    "Gustav is quietly dominating.",
+    "Insane composure, Gustav.",
+    "Gustav makes it look easy (it isn’t).",
+    "Gustav’s luck stat is suspiciously high.",
+    "Respect to Gustav. Always.",
+    "Gustav is HIM.",
+    "Gustav is the blueprint."
+  ];
+  function maybe(p=0.12){
+    if(Math.random() < p) UI.gustavPopup(Util.pick(lines));
+  }
+  function force(){
+    UI.gustavPopup(Util.pick(lines));
+  }
+  // random “ambient” popups
+  setInterval(()=>maybe(0.10), 9000);
+  return {maybe, force};
+})();
+
+/* =========================
+   DAILY
+========================= */
+const Daily = (() => {
+  function ensureDay(){
+    const s=App.state();
+    const today=Util.dayKey();
+
+    if(s.daily.lastQuestDay !== today){
+      s.daily.lastQuestDay = today;
+      s.daily.quests = genQuests();
+      s.daily.questClaimed = {};
+      App.save();
+    }
+  }
+
+  function genQuests(){
+    const pool = [
+      { id:"q_catch_40", name:"Catch 40 orbs", type:"catch", target:40, reward:220 },
+      { id:"q_catch_120", name:"Catch 120 orbs", type:"catch", target:120, reward:620 },
+      { id:"q_streak_25", name:"Reach streak 25", type:"streak", target:25, reward:360 },
+      { id:"q_boss_hit_12", name:"Hit boss 12 times", type:"bossHit", target:12, reward:520 },
+      { id:"q_work_160", name:"Work 160 clicks", type:"work", target:160, reward:380 },
+      { id:"q_casino_4", name:"Play 4 casino games", type:"casinoPlay", target:4, reward:280 },
+      { id:"q_mines_cashout", name:"Mines cashout ≥ 1.8x", type:"minesCash", target:1, reward:420 },
+    ];
+    const picked=[];
+    while(picked.length<3){
+      const q=Util.pick(pool);
+      if(!picked.some(x=>x.id===q.id)) picked.push(q);
+    }
+    return picked.map(q=>({...q, progress:0}));
+  }
+
+  function claim(){
+    ensureDay();
+    const s=App.state();
+    const today=Util.dayKey();
+    if(s.daily.lastClaimDay===today){
+      UI.toast("Daily", "Already claimed today.");
+      Audio.click();
+      syncUI();
+      return;
+    }
+    // streak
+    const y=new Date(); y.setDate(y.getDate()-1);
+    const yKey = `${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,"0")}-${String(y.getDate()).padStart(2,"0")}`;
+    if(s.daily.lastClaimDay===yKey) s.daily.dailyStreak += 1;
+    else s.daily.dailyStreak = 1;
+
+    s.daily.lastClaimDay=today;
+
+    const base = 220;
+    const bonus = Math.min(10, s.daily.dailyStreak) * 50;
+    const reward = Math.floor((base + bonus) * App.mult());
+    App.addCoins(reward, "Daily");
+    UI.toast("🎁 Daily Reward", `+${Util.fmt(reward)} coins · Streak: ${s.daily.dailyStreak} day(s)`);
+    Audio.cash();
+
+    App.save();
+    Achievements.evaluate();
+    syncUI();
+  }
+
+  function rerollQuests(){
+    ensureDay();
+    const s=App.state();
+    const today=Util.dayKey();
+    if(s.daily.rerolledDay===today){
+      UI.toast("Quests", "Already rerolled today.");
+      Audio.click();
+      return;
+    }
+    s.daily.rerolledDay=today;
+    s.daily.quests=genQuests();
+    s.daily.questClaimed={};
+    App.save();
+    UI.toast("Quests", "Rerolled quests.");
+    Audio.click();
+    syncUI();
+  }
+
+  function addProgress(type, amt){
+    ensureDay();
+    const s=App.state();
+    for(const q of s.daily.quests){
+      if(q.type!==type) continue;
+      if(s.daily.questClaimed[q.id]) continue;
+      q.progress = Util.clamp(q.progress + amt, 0, q.target);
+    }
+    App.save();
+    syncUI();
+  }
+
+  function claimQuestRewards(){
+    ensureDay();
+    const s=App.state();
+    let gained=0;
+    let count=0;
+    for(const q of s.daily.quests){
+      if(s.daily.questClaimed[q.id]) continue;
+      if(q.progress>=q.target){
+        s.daily.questClaimed[q.id]=true;
+        gained += q.reward;
+        count++;
+      }
+    }
+    if(count===0){
+      UI.toast("Quests", "No completed quests yet.");
+      Audio.click();
+      return;
+    }
+    gained = Math.floor(gained * App.mult());
+    App.addCoins(gained, "Quest");
+    UI.toast("✅ Quest Rewards", `Claimed ${count} quest(s) · +${Util.fmt(gained)} coins`);
+    Audio.cash();
+    App.save();
+    Achievements.evaluate();
+    syncUI();
+  }
+
+  function syncUI(){
+    ensureDay();
+    const s=App.state();
+    const today=Util.dayKey();
+    const claimed = (s.daily.lastClaimDay===today);
+
+    const claimBtn=document.getElementById("claimBtn");
+    claimBtn.textContent = claimed ? "Claimed" : "Claim";
+    claimBtn.style.opacity = claimed ? 0.65 : 1;
+
+    document.getElementById("dailyText").textContent = claimed
+      ? `Come back tomorrow. Current streak: ${s.daily.dailyStreak} day(s).`
+      : `Claim today’s reward. Streak bonus grows up to 10 days.`;
+
+    const qList=document.getElementById("questList");
+    qList.innerHTML="";
+    for(const q of s.daily.quests){
+      const done=q.progress>=q.target;
+      const claimedQ=!!s.daily.questClaimed[q.id];
+      const row=document.createElement("div");
+      row.className="itemRow";
+      row.innerHTML = `
+        <div>
+          <b>${q.name}</b>
+          <div class="muted" style="font-size:13px;">Reward: ${Util.fmt(Math.floor(q.reward*App.mult()))} · ${claimedQ ? "Claimed" : (done ? "Ready" : "In progress")}</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="muted" style="font-size:13px;">${q.progress}/${q.target}</div>
+          <div style="height:8px;width:140px;border:1px solid var(--border);border-radius:999px;overflow:hidden;background:rgba(0,0,0,.18);">
+            <div style="height:100%;width:${Math.floor(100*q.progress/q.target)}%;background:linear-gradient(90deg,var(--teal),var(--purple));"></div>
+          </div>
+        </div>
+      `;
+      qList.appendChild(row);
+    }
+  }
+
+  window.addEventListener("keydown",(e)=>{
+    if(e.key.toLowerCase()==="c") Daily.claim();
+  });
+
+  return {ensureDay, claim, rerollQuests, addProgress, claimQuestRewards, syncUI};
+})();
+
+/* =========================
+   ACHIEVEMENTS + MILESTONES
+========================= */
+const Achievements = (() => {
+  const defs = [
+    { id:"first_coin", name:"First Coin", desc:"Earn your first coin.", check:s=>s.coins>=1 },
+    { id:"catch_50", name:"Hands", desc:"Catch 50 orbs total.", check:s=>s.stats.totalCatches>=50 },
+    { id:"catch_300", name:"Collector", desc:"Catch 300 orbs total.", check:s=>s.stats.totalCatches>=300 },
+    { id:"streak_30", name:"On Fire", desc:"Reach a streak of 30.", check:s=>s.stats.bestStreak>=30 },
+    { id:"boss_1", name:"First Boss Down", desc:"Defeat a boss.", check:s=>s.stats.bossesDefeated>=1 },
+    { id:"boss_6", name:"Boss Farmer", desc:"Defeat 6 bosses.", check:s=>s.stats.bossesDefeated>=6 },
+    { id:"mine_2x", name:"Calculated", desc:"Mines cashout multiplier ≥ 2.0x.", check:s=>s.stats.mineBestCashout>=2.0 },
+    { id:"work_600", name:"Clock In", desc:"Click Work 600 times.", check:s=>s.stats.workClicks>=600 },
+    { id:"rebirth_1", name:"Reborn", desc:"Perform your first rebirth.", check:s=>s.rebirth.count>=1 },
+    { id:"daily_4", name:"Routine", desc:"Daily streak of 4.", check:s=>s.daily.dailyStreak>=4 },
+  ];
+
+  function unlock(id){
+    const s=App.state();
+    if(s.achievements[id]) return;
+    s.achievements[id]=true;
+    App.save();
+    const def=defs.find(d=>d.id===id);
+    UI.toast("🏆 Achievement", `${def.name} — ${def.desc}`);
+    Audio.win();
+  }
+
+  function evaluate(){
+    const s=App.state();
+    for(const d of defs){
+      if(!s.achievements[d.id] && d.check(s)) unlock(d.id);
+    }
+  }
+
+  function list(){
+    const s=App.state();
+    return defs.map(d=>({...d, unlocked: !!s.achievements[d.id]}));
+  }
+
+  return {evaluate, list};
+})();
+
+const Milestones = (() => {
+  const defs = [
+    { id:"coins_2k", name:"2,000 Coins", desc:"Reach 2,000 coins.", goal:s=>s.coins>=2000, reward:250 },
+    { id:"coins_25k", name:"25,000 Coins", desc:"Reach 25,000 coins.", goal:s=>s.coins>=25000, reward:2500 },
+    { id:"boss_3", name:"Boss Hunter", desc:"Defeat 3 bosses.", goal:s=>s.stats.bossesDefeated>=3, reward:1200 },
+    { id:"trade_10", name:"Trader", desc:"Make 10 market trades.", goal:s=>s.stats.marketTrades>=10, reward:900 },
+  ];
+
+  function list(){
+    const s=App.state();
+    return defs.map(d=>{
+      const done=!!s.milestones[d.id];
+      const ready=d.goal(s) && !done;
+      return {...d, done, ready};
+    });
+  }
+
+  function claim(id){
+    const s=App.state();
+    const d=defs.find(x=>x.id===id);
+    if(!d) return;
+    if(s.milestones[id]) return;
+    if(!d.goal(s)) return;
+    s.milestones[id]=true;
+    const reward=Math.floor(d.reward * App.mult());
+    App.addCoins(reward, "Milestone");
+    UI.toast("✨ Milestone", `${d.name} — +${Util.fmt(reward)} coins`);
+    Audio.cash();
+    App.save();
+    Achievements.evaluate();
+  }
+
+  return {list, claim};
+})();
+
+const Progress = (() => {
+  function render(){
+    const achEl=document.getElementById("achList");
+    achEl.innerHTML="";
+    for(const a of Achievements.list()){
+      const row=document.createElement("div");
+      row.className="itemRow";
+      row.innerHTML = `
+        <div>
+          <b>${a.unlocked ? "✅" : "⬜"} ${a.name}</b>
+          <div class="muted" style="font-size:13px;">${a.desc}</div>
+        </div>
+        <div class="muted" style="font-size:13px;">${a.unlocked ? "Unlocked" : "Locked"}</div>
+      `;
+      achEl.appendChild(row);
+    }
+
+    const mileEl=document.getElementById("mileList");
+    mileEl.innerHTML="";
+    for(const m of Milestones.list()){
+      const row=document.createElement("div");
+      row.className="itemRow";
+      row.innerHTML = `
+        <div>
+          <b>${m.done ? "✅" : (m.ready ? "✨" : "⬜")} ${m.name}</b>
+          <div class="muted" style="font-size:13px;">${m.desc} · Reward: ${Util.fmt(Math.floor(m.reward*App.mult()))}</div>
+        </div>
+        <div>
+          ${m.ready ? `<button class="btn primary" data-claim>Claim</button>` : `<span class="muted">${m.done ? "Claimed" : "Not ready"}</span>`}
+        </div>
+      `;
+      const btn=row.querySelector("[data-claim]");
+      if(btn) btn.onclick=()=>{ Milestones.claim(m.id); render(); };
+      mileEl.appendChild(row);
+    }
+  }
+  return {render};
+})();
+
+/* =========================
+   REBIRTH
+========================= */
+const Rebirth = (() => {
+  function can(){
+    const s=App.state();
+    // recommended threshold grows with rebirth count
+    const need = Math.floor(5000 * Math.pow(1.8, s.rebirth.count));
+    return { ok: s.coins >= need, need };
+  }
+
+  function render(){
+    const s=App.state();
+    const {need, ok}=can();
+    const nextMult = 1 + (s.rebirth.count + 1) * 0.15; // 15% per rebirth
+    document.getElementById("rebirthCurrent").innerHTML = `
+      Rebirths: <b>${s.rebirth.count}</b><br>
+      Multiplier: <b>x${s.rebirth.mult.toFixed(2)}</b><br>
+      Coins: <b>${Util.fmt(s.coins)}</b><br>
+      Requirement for next rebirth: <b>${Util.fmt(need)}</b> coins
+    `;
+    document.getElementById("rebirthNext").innerHTML = `
+      New rebirth count: <b>${s.rebirth.count+1}</b><br>
+      New multiplier: <b>x${nextMult.toFixed(2)}</b><br>
+      Reset: coins, inventory, work levels, run stats (keeps achievements + lifetime totals)
+    `;
+  }
+
+  function doRebirth(){
+    const s=App.state();
+    const {ok, need}=can();
+    if(!ok){
+      UI.toast("Rebirth", `You need ${Util.fmt(need)} coins.`);
+      Audio.lose();
+      return;
+    }
+    if(!confirm("Rebirth now? This resets coins, inventory, work upgrades, and most stats in this slot.")) return;
+
+    // keep: achievements, milestones, lifetime earned/spent, playtime, rebirth meta
+    const keepAch = s.achievements;
+    const keepMil = s.milestones;
+    const lifetime = s.lifetime;
+    const playtime = s.meta.playtimeMs || 0;
+
+    const newCount = s.rebirth.count + 1;
+    const newMult = 1 + newCount * 0.15;
+
+    // reset core
+    s.coins = 0;
+    s.inventory = [];
+    s.work = { clickLvl: 1, passiveLvl: 0, overtimeReadyAt: 0 };
+    s.stats = {
+      totalCatches: 0,
+      bestStreak: 0,
+      bossesDefeated: 0,
+      bossHits: 0,
+      casinoWins: 0,
+      casinoLosses: 0,
+      mineBestCashout: 0,
+      workClicks: 0,
+      marketTrades: 0,
+    };
+    s.market.items = {};
+    s.market.lastUpdateAt = Util.now();
+    s.buffs = { widen:false, magnet:false, bossDmg:false, insurance:false, workBoost:false };
+
+    // keep
+    s.achievements = keepAch;
+    s.milestones = keepMil;
+    s.lifetime = lifetime;
+    s.meta.playtimeMs = playtime;
+
+    // rebirth update
+    s.rebirth.count = newCount;
+    s.rebirth.mult = newMult;
+
+    App.save();
+    App.renderTop();
+    Work.syncUI();
+    Market.ensureInit();
+    Progress.render();
+    Stats.render();
+    render();
+
+    UI.toast("🔁 Rebirth", `You are reborn. Multiplier is now x${newMult.toFixed(2)}.`);
+    Audio.bossDown();
+    Gustav.force();
+    Achievements.evaluate();
+    UI.show("game");
+  }
+
+  return {render, do: doRebirth};
+})();
+
+/* =========================
+   WORK
+========================= */
+const Work = (() => {
+  let overtimeUntil=0;
+
+  function perClick(){
+    const s=App.state();
+    const base = 1 + (s.work.clickLvl-1) * 1.35;
+    const boost = (Util.now() < overtimeUntil) ? 2 : 1;
+    return base * boost * App.mult();
+  }
+  function perSec(){
+    const s=App.state();
+    const base = s.work.passiveLvl * 0.65;
+    return base * App.mult();
+  }
+
+  function click(){
+    const s=App.state();
+    const amt = perClick();
+    App.addCoins(amt, "Work");
+    s.stats.workClicks++;
+    Daily.addProgress("work",1);
+    Achievements.evaluate();
+    Audio.click();
+    syncUI();
+  }
+
+  function upgradeClick(){
+    const s=App.state();
+    const cost = Math.floor(55 * Math.pow(1.38, s.work.clickLvl-1));
+    if(!App.spend(cost)){
+      UI.toast("Work", "Not enough coins.");
+      Audio.lose();
+      return;
+    }
+    s.work.clickLvl++;
+    App.save();
+    UI.toast("Upgrade", `Click Power is now level ${s.work.clickLvl}.`);
+    Audio.win();
+    syncUI();
+  }
+
+  function upgradePassive(){
+    const s=App.state();
+    const cost = Math.floor(140 * Math.pow(1.46, s.work.passiveLvl));
+    if(!App.spend(cost)){
+      UI.toast("Work", "Not enough coins.");
+      Audio.lose();
+      return;
+    }
+    s.work.passiveLvl++;
+    App.save();
+    UI.toast("Upgrade", `Passive Income is now level ${s.work.passiveLvl}.`);
+    Audio.win();
+    syncUI();
+  }
+
+  function overtime(){
+    const s=App.state();
+    const now=Util.now();
+    if(now < (s.work.overtimeReadyAt||0)){
+      UI.toast("Overtime", "On cooldown.");
+      Audio.click();
+      syncUI();
+      return;
+    }
+    s.work.overtimeReadyAt = now + 60_000;
+    overtimeUntil = now + 10_000;
+    App.save();
+    UI.toast("Overtime", "Click power doubled for 10 seconds!");
+    Audio.cash();
+    syncUI();
+  }
+
+  function tick(){
+    const inc = perSec();
+    if(inc > 0) App.addCoins(inc, "Passive");
+    syncUI(false);
+  }
+
+  function syncUI(updateCosts=true){
+    const s=App.state();
+    document.getElementById("workPerClick").textContent = perClick().toFixed(1);
+    document.getElementById("workPerSec").textContent = perSec().toFixed(1);
+    document.getElementById("workClicks").textContent = Util.fmt(s.stats.workClicks);
+
+    document.getElementById("clickLvl").textContent = s.work.clickLvl;
+    document.getElementById("passiveLvl").textContent = s.work.passiveLvl;
+
+    const clickCost = Math.floor(55 * Math.pow(1.38, s.work.clickLvl-1));
+    const passCost = Math.floor(140 * Math.pow(1.46, s.work.passiveLvl));
+    document.getElementById("clickCost").textContent = Util.fmt(clickCost);
+    document.getElementById("passiveCost").textContent = Util.fmt(passCost);
+
+    const ready = Util.now() >= (s.work.overtimeReadyAt||0);
+    document.getElementById("otReady").textContent = ready ? "Yes" : "No";
+  }
+
+  setInterval(tick, 1000);
+  return {click, upgradeClick, upgradePassive, overtime, syncUI};
+})();
+
+/* =========================
+   MARKET + CHARTS + DYNAMIC PRICES
+========================= */
+const Market = (() => {
+  const items = [
+    // gameplay buffs
+    {id:"widen", name:"Widen Paddle", rarity:"Rare", desc:"Game buff: paddle width +18.", kind:"buff", apply:s=>s.buffs.widen=true, permanent:true},
+    {id:"magnet", name:"Orb Magnet", rarity:"Epic", desc:"Game buff: gentle pull towards paddle.", kind:"buff", apply:s=>s.buffs.magnet=true, permanent:true},
+    {id:"bossdmg", name:"Boss Damage+", rarity:"Epic", desc:"Game buff: shots deal +1 damage.", kind:"buff", apply:s=>s.buffs.bossDmg=true, permanent:true},
+    {id:"insurance", name:"Mines Insurance", rarity:"Legendary", desc:"Mines: one free mine hit per round.", kind:"buff", apply:s=>s.buffs.insurance=true, permanent:true},
+
+    // economy upgrades
+    {id:"workchip", name:"Work Accelerator", rarity:"Rare", desc:"Work: +1 passive level permanently.", kind:"upgrade", apply:s=>s.work.passiveLvl += 1, permanent:true},
+    {id:"clickservo", name:"Click Servo", rarity:"Uncommon", desc:"Work: +1 click level permanently.", kind:"upgrade", apply:s=>s.work.clickLvl += 1, permanent:true},
+
+    // “trade goods” (no buffs, just volatility)
+    {id:"neonOre", name:"Neon Ore", rarity:"Common", desc:"Commodity: high demand in the arcades.", kind:"trade"},
+    {id:"quantumFoil", name:"Quantum Foil", rarity:"Uncommon", desc:"Commodity: used in boss shielding.", kind:"trade"},
+    {id:"plasmaCore", name:"Plasma Core", rarity:"Rare", desc:"Commodity: volatile, high variance.", kind:"trade"},
+    {id:"starlightInk", name:"Starlight Ink", rarity:"Uncommon", desc:"Commodity: steady drift upward (usually).", kind:"trade"},
+    {id:"voidGlass", name:"Void Glass", rarity:"Epic", desc:"Commodity: rare swings, big spikes.", kind:"trade"},
+    {id:"aetherCloth", name:"Aether Cloth", rarity:"Common", desc:"Commodity: slow, stable.", kind:"trade"},
+    {id:"signalShard", name:"Signal Shard", rarity:"Rare", desc:"Commodity: medium volatility.", kind:"trade"},
+    {id:"lumenCircuit", name:"Lumen Circuit", rarity:"Epic", desc:"Commodity: speculative.", kind:"trade"},
+    {id:"goldenByte", name:"Golden Byte", rarity:"Legendary", desc:"Commodity: moves like a meme coin.", kind:"trade"},
+  ];
+
+  // initial pricing baselines
+  const base = {
+    widen: 900, magnet: 1600, bossdmg: 1800, insurance: 3200,
+    workchip: 1200, clickservo: 900,
+    neonOre: 140, quantumFoil: 260, plasmaCore: 520, starlightInk: 240, voidGlass: 980,
+    aetherCloth: 110, signalShard: 480, lumenCircuit: 860, goldenByte: 1800,
+  };
+
+  const vol = {
+    widen: .08, magnet: .12, bossdmg: .14, insurance: .18,
+    workchip: .10, clickservo: .10,
+    neonOre: .10, quantumFoil: .12, plasmaCore: .22, starlightInk: .09, voidGlass: .26,
+    aetherCloth: .07, signalShard: .16, lumenCircuit: .20, goldenByte: .30
+  };
+
+  const drift = {
+    starlightInk: 0.004,
+    aetherCloth: 0.002,
+    neonOre: 0.001,
+    goldenByte: 0.000,
+    plasmaCore: 0.000,
+    voidGlass: 0.000
+  };
+
+  function ensureInit(){
+    const s=App.state();
+    const mi = s.market.items;
+
+    for(const it of items){
+      if(!mi[it.id]){
+        const p = base[it.id] ?? 200;
+        mi[it.id] = {
+          price: p,
+          vol: vol[it.id] ?? 0.12,
+          drift: drift[it.id] ?? 0.0,
+          hist: [{t:Util.now(), p}],
+        };
+      }
+    }
+    // ensure hist cap
+    for(const k in mi){
+      mi[k].hist = (mi[k].hist || []).slice(-240);
+    }
+    App.save();
+  }
+
+  function tickPrices(){
+    const s=App.state();
+    const mi=s.market.items;
+
+    for(const it of items){
+      const st=mi[it.id];
+      if(!st) continue;
+
+      // drift + random walk
+      const v=st.vol;
+      const d=st.drift;
+      const shock = (Math.random()*2-1) * v;
+      const driftTerm = d;
+
+      // price update multiplicative
+      let next = st.price * (1 + driftTerm + shock);
+      // keep within sane bounds
+      const minP = (base[it.id] ?? 200) * 0.35;
+      const maxP = (base[it.id] ?? 200) * 3.50;
+      next = Util.clamp(next, minP, maxP);
+
+      st.price = Math.max(1, Math.round(next));
+      st.hist.push({t:Util.now(), p: st.price});
+      st.hist = st.hist.slice(-240);
+    }
+
+    s.market.lastUpdateAt = Util.now();
+    App.save();
+  }
+
+  function maybeAutoTick(){
+    const s=App.state();
+    const now=Util.now();
+    // tick every 60s
+    if(now - (s.market.lastUpdateAt||0) >= 60_000){
+      tickPrices();
+    }
+  }
+
+  function forceTick(){
+    tickPrices();
+    render();
+    UI.toast("Market", "Prices ticked.");
+    Audio.click();
+  }
+
+  function resetHistory(){
+    const s=App.state();
+    for(const it of items){
+      const st=s.market.items[it.id];
+      if(!st) continue;
+      st.hist = [{t:Util.now(), p: st.price}];
+    }
+    App.save();
+    render();
+    UI.toast("Market", "Charts reset.");
+    Audio.click();
+  }
+
+  function buy(id){
+    const s=App.state();
+    const it=items.find(x=>x.id===id);
+    if(!it) return;
+    const price=s.market.items[id].price;
+    if(!App.spend(price)){
+      UI.toast("Market", "Not enough coins.");
+      Audio.lose();
+      return;
+    }
+    s.inventory.push({id, name:it.name, rarity:it.rarity, boughtAt:Util.now(), boughtPrice:price, permanent: !!it.permanent});
+    s.stats.marketTrades++;
+    App.save();
+
+    // apply buff/upgrade immediately
+    it.apply?.(s);
+    App.save();
+
+    UI.toast("Purchased", `${it.name} for ${Util.fmt(price)} coins.`);
+    Audio.cash();
+    Gustav.maybe(0.2);
+
+    Work.syncUI();
+    Achievements.evaluate();
+    render();
+  }
+
+  function sell(idx){
+    const s=App.state();
+    const inv=s.inventory[idx];
+    if(!inv) return;
+    const st=s.market.items[inv.id];
+    const cur = st ? st.price : inv.boughtPrice;
+    const sellPrice = Math.max(1, Math.floor(cur * 0.90));
+
+    s.inventory.splice(idx,1);
+    s.stats.marketTrades++;
+    App.addCoins(sellPrice, "Sell");
+    App.save();
+
+    UI.toast("Sold", `${inv.name} for ${Util.fmt(sellPrice)} coins.`);
+    Audio.cash();
+    render();
+  }
+
+  function render(){
+    maybeAutoTick();
+    const s=App.state();
+    const grid=document.getElementById("marketGrid");
+    grid.innerHTML="";
+
+    for(const it of items){
+      const st=s.market.items[it.id];
+      const price=st?.price ?? (base[it.id]??200);
+
+      // compute 10-step mini trend from history
+      const h=(st?.hist||[]);
+      const a=h.length>=2 ? h[h.length-2].p : price;
+      const delta = price - a;
+
+      const badge = (delta>0) ? `<span style="color:var(--good);font-weight:800;">▲</span>` :
+                    (delta<0) ? `<span style="color:var(--bad);font-weight:800;">▼</span>` :
+                               `<span style="color:var(--muted);font-weight:800;">•</span>`;
+
+      const div=document.createElement("div");
+      div.className="card";
+      div.innerHTML = `
+        <h3 class="rarity-${it.rarity}">${it.name} <span class="muted" style="font-size:12px;">(${it.rarity})</span></h3>
+        <div class="muted">${it.desc}</div>
+        <div style="margin-top:10px;">
+          <b>${Util.fmt(price)}</b> <span class="muted">coins</span> ${badge}
+          <span class="muted" style="font-size:12px;">${delta===0?"":(delta>0?`+${delta}`:`${delta}`)} (last tick)</span>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn primary" data-buy>Buy</button>
+          <button class="btn" data-chart>Chart</button>
+        </div>
+      `;
+      div.querySelector("[data-buy]").onclick=()=>buy(it.id);
+      div.querySelector("[data-chart]").onclick=()=>Chart.open(it.id);
+      grid.appendChild(div);
+    }
+
+    const invEl=document.getElementById("invList");
+    invEl.innerHTML="";
+    if(s.inventory.length===0){
+      invEl.innerHTML = `<div class="muted">No items yet. Buy items for buffs or trading.</div>`;
+    } else {
+      s.inventory.forEach((inv, idx)=>{
+        const st=s.market.items[inv.id];
+        const cur = st ? st.price : inv.boughtPrice;
+        const sellPrice = Math.max(1, Math.floor(cur*0.90));
+        const row=document.createElement("div");
+        row.className="itemRow";
+        row.innerHTML = `
+          <div>
+            <b class="rarity-${inv.rarity}">${inv.name}</b>
+            <div class="muted" style="font-size:13px;">
+              Bought: ${Util.fmt(inv.boughtPrice)} · Now: ${Util.fmt(cur)} · Sell: ${Util.fmt(sellPrice)}
+              ${inv.permanent ? " · <b>Permanent</b>" : ""}
+            </div>
+          </div>
+          <button class="btn" data-sell>Sell</button>
+        `;
+        row.querySelector("[data-sell]").onclick=()=>sell(idx);
+        invEl.appendChild(row);
+      });
+    }
+  }
+
+  return {ensureInit, render, forceTick, resetHistory, tickPrices};
+})();
+
+const Chart = (() => {
+  let currentId=null;
+
+  function open(itemId){
+    const s=App.state();
+    const st=s.market.items[itemId];
+    const itName = (MarketItemName(itemId));
+    currentId=itemId;
+
+    document.getElementById("chartTitle").textContent = `${itName} · Price Chart`;
+    document.getElementById("chartDesc").textContent = `History points: ${st.hist.length} · Current: ${Util.fmt(st.price)} coins`;
+    document.getElementById("chartModal").classList.add("show");
+
+    draw();
+    Audio.click();
+  }
+
+  function close(){
+    document.getElementById("chartModal").classList.remove("show");
+    currentId=null;
+    Audio.click();
+  }
+
+  function draw(){
+    if(!currentId) return;
+    const s=App.state();
+    const st=s.market.items[currentId];
+    const canvas=document.getElementById("chartCanvas");
+    const ctx=canvas.getContext("2d");
+    const w=canvas.width, h=canvas.height;
+
+    ctx.clearRect(0,0,w,h);
+
+    // background
+    ctx.fillStyle = "rgba(0,0,0,.18)";
+    ctx.fillRect(0,0,w,h);
+
+    const hist=(st.hist||[]).slice(-120);
+    if(hist.length<2){
+      ctx.fillStyle="rgba(234,240,255,.65)";
+      ctx.fillText("Not enough data yet.", 20, 30);
+      return;
+    }
+
+    let minP=Infinity, maxP=-Infinity;
+    for(const p of hist){
+      minP=Math.min(minP, p.p);
+      maxP=Math.max(maxP, p.p);
+    }
+    if(minP===maxP){ minP*=0.95; maxP*=1.05; }
+
+    const pad=40;
+    const innerW = w - pad*2;
+    const innerH = h - pad*2;
+
+    // grid lines
+    ctx.strokeStyle="rgba(234,240,255,.10)";
+    ctx.lineWidth=1;
+    for(let i=0;i<=4;i++){
+      const y = pad + (innerH*i/4);
+      ctx.beginPath(); ctx.moveTo(pad,y); ctx.lineTo(w-pad,y); ctx.stroke();
+    }
+    for(let i=0;i<=6;i++){
+      const x = pad + (innerW*i/6);
+      ctx.beginPath(); ctx.moveTo(x,pad); ctx.lineTo(x,h-pad); ctx.stroke();
+    }
+
+    // labels
+    ctx.fillStyle="rgba(234,240,255,.65)";
+    ctx.font="12px system-ui";
+    ctx.fillText(`${Util.fmt(maxP)}`, 10, pad+4);
+    ctx.fillText(`${Util.fmt(minP)}`, 10, h-pad+4);
+
+    // line
+    const xOf = (i)=> pad + (i/(hist.length-1))*innerW;
+    const yOf = (p)=> pad + (1 - ((p-minP)/(maxP-minP))) * innerH;
+
+    ctx.lineWidth=3;
+    ctx.strokeStyle="rgba(54,246,210,.85)";
+    ctx.beginPath();
+    ctx.moveTo(xOf(0), yOf(hist[0].p));
+    for(let i=1;i<hist.length;i++){
+      ctx.lineTo(xOf(i), yOf(hist[i].p));
+    }
+    ctx.stroke();
+
+    // glow overlay
+    ctx.lineWidth=8;
+    ctx.strokeStyle="rgba(161,118,255,.12)";
+    ctx.beginPath();
+    ctx.moveTo(xOf(0), yOf(hist[0].p));
+    for(let i=1;i<hist.length;i++){
+      ctx.lineTo(xOf(i), yOf(hist[i].p));
+    }
+    ctx.stroke();
+
+    // last point
+    const last=hist[hist.length-1].p;
+    const lx=xOf(hist.length-1);
+    const ly=yOf(last);
+    ctx.fillStyle="rgba(255,211,106,.95)";
+    ctx.beginPath(); ctx.arc(lx,ly,6,0,Math.PI*2); ctx.fill();
+
+    // caption
+    ctx.fillStyle="rgba(234,240,255,.75)";
+    ctx.font="13px system-ui";
+    ctx.fillText(`Current: ${Util.fmt(st.price)} · Range: ${Util.fmt(minP)} — ${Util.fmt(maxP)}`, pad, h-14);
+  }
+
+  function MarketItemName(id){
+    // reflect from Market.items definition by reading DOM not good; do quick mapping:
+    const nameMap = {
+      widen:"Widen Paddle", magnet:"Orb Magnet", bossdmg:"Boss Damage+", insurance:"Mines Insurance",
+      workchip:"Work Accelerator", clickservo:"Click Servo",
+      neonOre:"Neon Ore", quantumFoil:"Quantum Foil", plasmaCore:"Plasma Core", starlightInk:"Starlight Ink",
+      voidGlass:"Void Glass", aetherCloth:"Aether Cloth", signalShard:"Signal Shard", lumenCircuit:"Lumen Circuit", goldenByte:"Golden Byte"
+    };
+    return nameMap[id] ?? id;
+  }
+
+  return {open, close, draw};
+})();
+
+/* =========================
+   CASINO + MINES
+========================= */
+const Casino = (() => {
+  let current=null;
+
+  function bet(){
+    const v=Number(document.getElementById("bet").value);
+    if(!Number.isFinite(v) || v<=0) return null;
+    return Math.floor(v);
+  }
+  function canBet(){
+    const b=bet();
+    if(b===null){ UI.toast("Casino","Invalid bet."); Audio.click(); return null; }
+    if(!App.canAfford(b)){ UI.toast("Casino","Not enough coins."); Audio.lose(); return null; }
+    return b;
+  }
+  function setResult(html){ document.getElementById("casinoResult").innerHTML=html; }
+
+  function open(id){
+    current=id;
+    render();
+    Audio.click();
+  }
+
+  function render(){
+    const title=document.getElementById("casinoTitle");
+    const body=document.getElementById("casinoBody");
+    setResult("");
+
+    if(!current){
+      title.textContent="Pick a game";
+      body.innerHTML=`<div class="muted">Click a game above.</div>`;
+      return;
+    }
+
+    const templates={
+      mines: ()=>{
+        title.textContent="💣 Minefield (UI Grid)";
+        body.innerHTML=`
+          <div class="mineLayout">
+            <div class="panel">
+              <div class="row between">
+                <div>
+                  <b>Round</b>
+                  <div class="muted" id="mineInfo">Start a round to play.</div>
+                </div>
+                <div style="width:180px;">
+                  <label class="muted">Mines</label>
+                  <select id="mineCount">
+                    <option value="3">3 (easy)</option>
+                    <option value="5" selected>5</option>
+                    <option value="7">7 (hard)</option>
+                    <option value="9">9 (spicy)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row" style="margin-top:10px;">
+                <button class="btn primary" onclick="Mines.start()">Start</button>
+                <button class="btn" onclick="Mines.cashOut()">Cash Out</button>
+                <button class="btn" onclick="Mines.reset()">Reset</button>
+              </div>
+
+              <div class="chips">
+                <div class="chip">Multiplier: <b id="mineMult">1.00x</b></div>
+                <div class="chip">Safe picks: <b id="mineSafe">0</b></div>
+                <div class="chip">Insurance: <b id="mineIns">No</b></div>
+              </div>
+
+              <div class="muted" style="margin-top:8px;">
+                Each safe pick increases multiplier. Hit a mine = lose bet (unless insured once). Payout scales with Rebirth multiplier.
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="mineGrid" id="mineGrid"></div>
+            </div>
+          </div>
+        `;
+        Mines.mount();
+      },
+      coin: ()=>{
+        title.textContent="🪙 Coin Flip";
+        body.innerHTML=`
+          <div class="row">
+            <button class="btn primary" onclick="Casino.playCoin('H')">Heads</button>
+            <button class="btn primary" onclick="Casino.playCoin('T')">Tails</button>
+          </div>
+          <div class="muted" style="margin-top:8px;">Win: +bet · Lose: -bet</div>
+        `;
+      },
+      dice: ()=>{
+        title.textContent="🎲 Dice Guess";
+        body.innerHTML=`
+          <div class="row">
+            ${[1,2,3,4,5,6].map(n=>`<button class="btn" onclick="Casino.playDice(${n})">${n}</button>`).join("")}
+          </div>
+          <div class="muted" style="margin-top:8px;">Correct pays 5x · Wrong loses bet</div>
+        `;
+      },
+      highlow: ()=>{
+        title.textContent="🎯 High / Low";
+        body.innerHTML=`
+          <div class="row">
+            <button class="btn primary" onclick="Casino.playHighLow('L')">Low (1–5)</button>
+            <button class="btn primary" onclick="Casino.playHighLow('H')">High (6–10)</button>
+          </div>
+        `;
+      },
+      number10: ()=>{
+        title.textContent="🔢 Guess 1–10";
+        body.innerHTML=`
+          <div class="row">
+            <div style="width:220px;">
+              <label class="muted">Guess</label>
+              <input id="g10" type="number" min="1" max="10" value="1"/>
+            </div>
+            <button class="btn primary" onclick="Casino.playNumber10()">Play</button>
+          </div>
+          <div class="muted" style="margin-top:8px;">Hit exact pays 8x</div>
+        `;
+      },
+      oddEven: ()=>{
+        title.textContent="⚖️ Odd / Even";
+        body.innerHTML=`
+          <div class="row">
+            <button class="btn primary" onclick="Casino.playOddEven('O')">Odd</button>
+            <button class="btn primary" onclick="Casino.playOddEven('E')">Even</button>
+          </div>
+        `;
+      },
+      color: ()=>{
+        title.textContent="🎨 Red / Blue";
+        body.innerHTML=`
+          <div class="row">
+            <button class="btn primary" onclick="Casino.playColor('R')">Red</button>
+            <button class="btn primary" onclick="Casino.playColor('B')">Blue</button>
+          </div>
+        `;
+      },
+      sum2dice: ()=>{
+        title.textContent="➕ Sum of 2 Dice";
+        body.innerHTML=`
+          <div class="row">
+            <div style="width:220px;">
+              <label class="muted">Guess (2–12)</label>
+              <input id="gsum" type="number" min="2" max="12" value="7"/>
+            </div>
+            <button class="btn primary" onclick="Casino.playSum()">Play</button>
+          </div>
+          <div class="muted" style="margin-top:8px;">Exact pays 10x</div>
+        `;
+      },
+      range: ()=>{
+        title.textContent="📏 In Range";
+        body.innerHTML=`
+          <div class="row">
+            <div style="width:170px;"><label class="muted">Min</label><input id="rmin" type="number" min="1" max="10" value="3"/></div>
+            <div style="width:170px;"><label class="muted">Max</label><input id="rmax" type="number" min="1" max="10" value="7"/></div>
+            <button class="btn primary" onclick="Casino.playRange()">Play</button>
+          </div>
+          <div class="muted" style="margin-top:8px;">If inside range: +bet else -bet</div>
+        `;
+      },
+      pattern: ()=>{
+        title.textContent="🧠 Pattern";
+        const a=Util.randi(2,7);
+        const step=Util.randi(2,5);
+        const seq=[a,a+step,a+2*step,a+3*step];
+        const ans=a+4*step;
+        body.innerHTML=`
+          <div class="card" style="cursor:default;">
+            <div class="muted">What comes next?</div>
+            <h3 style="margin:8px 0 12px 0;">${seq.join(", ")}, ?</h3>
+            <div class="row">
+              <div style="width:220px;">
+                <label class="muted">Your answer</label>
+                <input id="pGuess" type="number" value="${ans}" />
+                <input id="pAns" type="hidden" value="${ans}" />
+              </div>
+              <button class="btn primary" onclick="Casino.playPattern()">Submit</button>
+            </div>
+            <div class="muted" style="margin-top:8px;">Correct = +3x bet</div>
+          </div>
+        `;
+      }
+    };
+
+    templates[current]?.();
+  }
+
+  function record(win){
+    const s=App.state();
+    if(win) s.stats.casinoWins++; else s.stats.casinoLosses++;
+    App.save();
+    Daily.addProgress("casinoPlay",1);
+    Achievements.evaluate();
+  }
+
+  function playCoin(choice){
+    const b=canBet(); if(!b) return;
+    const r=Math.random()<0.5 ? "H":"T";
+    const win = (choice===r);
+    const amt = Math.floor(b * App.mult());
+    if(win){ App.addCoins(amt); Audio.win(); setResult(`<b style="color:var(--good)">WIN</b> · It was ${r==="H"?"Heads":"Tails"} (+${Util.fmt(amt)})`); }
+    else { App.addCoins(-b); Audio.lose(); setResult(`<b style="color:var(--bad)">LOSE</b> · It was ${r==="H"?"Heads":"Tails"} (-${Util.fmt(b)})`); }
+    record(win);
+    Gustav.maybe(0.18);
+  }
+
+  function playDice(guess){
+    const b=canBet(); if(!b) return;
+    const r=Util.randi(1,6);
+    const win=(guess===r);
+    const payout=Math.floor(b*5*App.mult());
+    if(win){ App.addCoins(payout); Audio.win(); setResult(`<b style="color:var(--good)">HIT</b> · Rolled ${r} (+${Util.fmt(payout)})`); }
+    else { App.addCoins(-b); Audio.lose(); setResult(`<b style="color:var(--bad)">MISS</b> · Rolled ${r} (-${Util.fmt(b)})`); }
+    record(win);
+    Gustav.maybe(0.18);
+  }
+
+  function playHighLow(choice){
+    const b=canBet(); if(!b) return;
+    const r=Util.randi(1,10);
+    const high=r>5 ? "H":"L";
+    const win=(choice===high);
+    const amt=Math.floor(b*App.mult());
+    if(win){ App.addCoins(amt); Audio.win(); setResult(`<b style="color:var(--good)">WIN</b> · Number ${r} (+${Util.fmt(amt)})`); }
+    else { App.addCoins(-b); Audio.lose(); setResult(`<b style="color:var(--bad)">LOSE</b> · Number ${r} (-${Util.fmt(b)})`); }
+    record(win);
+    Gustav.maybe(0.18);
+  }
+
+  function playNumber10(){
+    const b=canBet(); if(!b) return;
+    const g=Number(document.getElementById("g10").value);
+    const r=Util.randi(1,10);
+    const win=(g===r);
+    const payout=Math.floor(b*8*App.mult());
+    if(win){ App.addCoins(payout); Audio.win(); setResult(`<b style="color:var(--good)">JACKPOT</b> · It was ${r} (+${Util.fmt(payout)})`); }
+    else { App.addCoins(-b); Audio.lose(); setResult(`<b style="color:var(--bad)">NOPE</b> · It was ${r} (-${Util.fmt(b)})`); }
+    record(win);
+    Gustav.maybe(0.18);
+  }
+
+  function playOddEven(choice){
+    const b=canBet(); if(!b) return;
+    const r=Util.randi(1,10);
+    const oe=(r%2===0)?"E":"O";
+    const win=(choice===oe);
+    const amt=Math.floor(b*App.mult());
+    if(win){ App.addCoins(amt); Audio.win(); setResult(`<b style="color:var(--good)">WIN</b> · ${r} is ${oe==="E"?"Even":"Odd"} (+${Util.fmt(amt)})`); }
+    else { App.addCoins(-b); Audio.lose(); setResult(`<b style="color:var(--bad)">LOSE</b> · ${r} is ${oe==="E"?"Even":"Odd"} (-${Util.fmt(b)})`); }
+    record(win);
+    Gustav.maybe(0.18);
+  }
+
+  function playColor(choice){
+    const b=canBet(); if(!b) return;
+    const r=Math.random()<0.5 ? "R":"B";
+    const win=(choice===r);
+    const amt=Math.floor(b*App.mult());
+    if(win){ App.addCoins(amt); Audio.win(); setResult(`<b style="color:var(--good)">WIN</b> · ${r==="R"?"Red":"Blue"} (+${Util.fmt(amt)})`); }
+    else { App.addCoins(-b); Audio.lose(); setResult(`<b style="color:var(--bad)">LOSE</b> · ${r==="R"?"Red":"Blue"} (-${Util.fmt(b)})`); }
+    record(win);
+    Gustav.maybe(0.18);
+  }
+
+  function playSum(){
+    const b=canBet(); if(!b) return;
+    const g=Number(document.getElementById("gsum").value);
+    const r=Util.randi(1,6)+Util.randi(1,6);
+    const win=(g===r);
+    const payout=Math.floor(b*10*App.mult());
+    if(win){ App.addCoins(payout); Audio.win(); setResult(`<b style="color:var(--good)">HIT</b> · Sum ${r} (+${Util.fmt(payout)})`); }
+    else { App.addCoins(-b); Audio.lose(); setResult(`<b style="color:var(--bad)">MISS</b> · Sum ${r} (-${Util.fmt(b)})`); }
+    record(win);
+    Gustav.maybe(0.18);
+  }
+
+  function playRange(){
+    const b=canBet(); if(!b) return;
+    const a=Number(document.getElementById("rmin").value);
+    const c=Number(document.getElementById("rmax").value);
+    const lo=Math.min(a,c), hi=Math.max(a,c);
+    const r=Util.randi(1,10);
+    const win=(r>=lo && r<=hi);
+    const amt=Math.floor(b*App.mult());
+    if(win){ App.addCoins(amt); Audio.win(); setResult(`<b style="color:var(--good)">IN RANGE</b> · ${r} (+${Util.fmt(amt)})`); }
+    else { App.addCoins(-b); Audio.lose(); setResult(`<b style="color:var(--bad)">OUT</b> · ${r} (-${Util.fmt(b)})`); }
+    record(win);
+    Gustav.maybe(0.18);
+  }
+
+  function playPattern(){
+    const b=canBet(); if(!b) return;
+    const g=Number(document.getElementById("pGuess").value);
+    const ans=Number(document.getElementById("pAns").value);
+    const win=(g===ans);
+    const payout=Math.floor(b*3*App.mult());
+    if(win){ App.addCoins(payout); Audio.win(); setResult(`<b style="color:var(--good)">CORRECT</b> · +${Util.fmt(payout)}`); }
+    else { App.addCoins(-b); Audio.lose(); setResult(`<b style="color:var(--bad)">WRONG</b> · Answer ${ans} (-${Util.fmt(b)})`); }
+    record(win);
+    Gustav.maybe(0.18);
+  }
+
+  return {open, render, playCoin, playDice, playHighLow, playNumber10, playOddEven, playColor, playSum, playRange, playPattern};
+})();
+
+const Mines = (() => {
+  const SIZE=5;
+  let active=false;
+  let mines=new Set();
+  let revealed=new Set();
+  let mineCount=5;
+  let bet=0;
+  let safe=0;
+  let mult=1.0;
+  let insured=false;
+  let insuranceUsed=false;
+
+  function mount(){
+    const grid=document.getElementById("mineGrid");
+    if(!grid) return;
+    grid.innerHTML="";
+    for(let i=0;i<SIZE*SIZE;i++){
+      const t=document.createElement("div");
+      t.className="tile";
+      t.dataset.idx=String(i);
+      t.onclick=()=>pick(i);
+      grid.appendChild(t);
+    }
+    syncUI();
+  }
+
+  function syncUI(){
+    const info=document.getElementById("mineInfo");
+    const multEl=document.getElementById("mineMult");
+    const safeEl=document.getElementById("mineSafe");
+    const insEl=document.getElementById("mineIns");
+    if(info){
+      info.textContent = active
+        ? `Bet: ${Util.fmt(bet)} · Mines: ${mineCount} · Cashout: ${Util.fmt(Math.floor(bet*mult*App.mult()))}`
+        : "Start a round to play.";
+    }
+    if(multEl) multEl.textContent = `${mult.toFixed(2)}x`;
+    if(safeEl) safeEl.textContent = String(safe);
+    if(insEl) insEl.textContent = insured ? (insuranceUsed ? "Used" : "Yes") : "No";
+
+    const grid=document.getElementById("mineGrid");
+    if(!grid) return;
+    [...grid.children].forEach(el=>{
+      const idx=Number(el.dataset.idx);
+      el.classList.toggle("disabled", !active);
+      const rev = revealed.has(idx);
+      el.classList.toggle("revealed", rev);
+      if(rev){
+        const isMine=mines.has(idx);
+        el.classList.toggle("safe", !isMine);
+        el.classList.toggle("mine", isMine);
+        el.textContent = isMine ? "💣" : "◆";
+      } else {
+        el.textContent="";
+        el.classList.remove("safe","mine","revealed");
+      }
+    });
+  }
+
+  function start(){
+    const b = (()=>{
+      const v=Number(document.getElementById("bet").value);
+      if(!Number.isFinite(v) || v<=0) return null;
+      return Math.floor(v);
+    })();
+    if(!b){ UI.toast("Mines","Invalid bet."); Audio.click(); return; }
+    if(!App.canAfford(b)){ UI.toast("Mines","Not enough coins."); Audio.lose(); return; }
+
+    mineCount = Util.clamp(Number(document.getElementById("mineCount")?.value ?? 5), 3, 9);
+    App.spend(b);
+
+    const s=App.state();
+    insured = !!s.buffs.insurance;
+    insuranceUsed=false;
+
+    active=true;
+    bet=b;
+    safe=0;
+    mult=1.0;
+    revealed.clear();
+    mines.clear();
+    while(mines.size<mineCount){
+      mines.add(Util.randi(0, SIZE*SIZE-1));
+    }
+    UI.toast("Mines", `Round started · Bet ${Util.fmt(bet)}`);
+    Audio.click();
+    syncUI();
+  }
+
+  function cashOut(){
+    if(!active){ UI.toast("Mines","No active round."); Audio.click(); return; }
+    const s=App.state();
+    const payout = Math.floor(bet * mult * App.mult());
+    active=false;
+
+    App.addCoins(payout, "Mines");
+    s.stats.mineBestCashout = Math.max(s.stats.mineBestCashout, mult);
+    App.save();
+
+    Daily.addProgress("minesCash", mult>=1.8 ? 1 : 0);
+    Achievements.evaluate();
+
+    UI.toast("Cashed Out", `+${Util.fmt(payout)} coins (${mult.toFixed(2)}x)`);
+    Audio.cash();
+    Gustav.maybe(0.25);
+    syncUI();
+  }
+
+  function reset(){
+    active=false;
+    mines.clear(); revealed.clear();
+    bet=0; safe=0; mult=1.0;
+    insured=false; insuranceUsed=false;
+    syncUI();
+    Audio.click();
+  }
+
+  function pick(idx){
+    if(!active) return;
+    if(revealed.has(idx)) return;
+    revealed.add(idx);
+
+    if(mines.has(idx)){
+      if(insured && !insuranceUsed){
+        insuranceUsed=true;
+        UI.toast("Insurance", "Saved you once. Next mine ends the run.");
+        Audio.click();
+        syncUI();
+        return;
+      }
+      active=false;
+      // reveal all mines for drama
+      for(const m of mines) revealed.add(m);
+
+      const s=App.state();
+      s.stats.casinoLosses++;
+      App.save();
+
+      UI.toast("💥 BOOM", `Mine hit. You lost ${Util.fmt(bet)} coins.`);
+      Audio.boom();
+      Gustav.maybe(0.25);
+      syncUI();
+      return;
+    }
+
+    safe++;
+    const risk = 1 + (mineCount-3)*0.12; // more mines -> faster mult
+    mult *= (1.16 * risk);
+    mult = Math.min(mult, 60);
+
+    const s=App.state();
+    s.stats.casinoWins++;
+    App.save();
+
+    Audio.win();
+    syncUI();
+  }
+
+  return {mount, start, cashOut, reset};
+})();
+
+/* =========================
+   GAME: ORBS + BOSS
+========================= */
+const Game = (() => {
+  const canvas=document.getElementById("gameCanvas");
+  const ctx=canvas.getContext("2d");
+
+  let W=800, H=600;
+  let running=true;
+
+  const keys={};
+  window.addEventListener("keydown", (e)=>{
+    keys[e.key.toLowerCase()]=true;
+    if(e.key===" ") shoot();
+  });
+  window.addEventListener("keyup",(e)=>keys[e.key.toLowerCase()]=false);
+
+  const player={x:0,y:0,w:130,h:14,vx:0,accel:0.78,max:10};
+  const orbs=[];
+  const bombs=[];
+  const bullets=[];
+  const particles=[];
+  let shake=0;
+
+  let spawnT=0, hazardT=0, bossTimer=0;
+  let streak=0, shots=0;
+
+  let boss=null;
+
+  function buffs(){
+    const s=App.state();
+    return {
+      widen: s.buffs.widen ? 18 : 0,
+      magnet: s.buffs.magnet ? 0.18 : 0,
+      bossDmg: s.buffs.bossDmg ? 1 : 0
+    };
+  }
+
+  function resize(){
+    const wrap=canvas.parentElement.getBoundingClientRect();
+    canvas.width = Math.max(420, Math.floor(wrap.width));
+    canvas.height = Math.max(420, Math.floor(wrap.height));
+    W=canvas.width; H=canvas.height;
+  }
+  window.addEventListener("resize", resize);
+
+  function addParticles(x,y,n=10,color="rgba(54,246,210,.75)"){
+    for(let i=0;i<n;i++){
+      particles.push({
+        x,y,
+        vx: Util.rand(-2.5,2.5),
+        vy: Util.rand(-3.0,1.0),
+        life: Util.rand(14,28),
+        color
+      });
+    }
+  }
+
+  function spawnOrb(){
+    orbs.push({x:Util.rand(18,W-18), y:-18, r:8, vy: Util.rand(2.1,3.3) + streak*0.01});
+  }
+  function spawnBomb(){
+    bombs.push({x:Util.rand(18,W-18), y:-18, r:9, vy: Util.rand(2.8,4.0) + streak*0.02});
+  }
+
+  function startBoss(){
+    const s=App.state();
+    const baseHp = 18 + s.stats.bossesDefeated*7;
+    boss = { x:W/2, y:90, r:42, vx: 2.2 + s.stats.bossesDefeated*0.18, hp:baseHp, maxHp:baseHp, fireT:0 };
+    UI.toast("👾 Boss", "Boss spawned! Press SPACE to shoot (uses shots).");
+    Audio.click();
+  }
+
+  function shoot(){
+    if(!running || !boss) return;
+    if(shots<=0) return;
+    shots--;
+    bullets.push({x:player.x+player.w/2, y:player.y-8, vy:-11});
+    Audio.click();
+    addParticles(player.x+player.w/2, player.y-8, 6, "rgba(255,211,106,.65)");
+  }
+
+  function bossHit(){
+    const s=App.state();
+    const {bossDmg}=buffs();
+    boss.hp -= (2 + bossDmg);
+    s.stats.bossHits++;
+    Daily.addProgress("bossHit",1);
+    Achievements.evaluate();
+    Audio.bossHit();
+    shake=6;
+    addParticles(boss.x,boss.y,12,"rgba(161,118,255,.45)");
+
+    if(boss.hp<=0){
+      s.stats.bossesDefeated++;
+      const reward = Math.floor((520 + s.stats.bossesDefeated*160) * App.mult());
+      App.addCoins(reward, "Boss");
+      App.save();
+
+      UI.toast("👑 Boss Defeated", `+${Util.fmt(reward)} coins · Next boss is tougher`);
+      Audio.bossDown();
+      Gustav.force();
+
+      boss=null;
+      bossTimer=0;
+      shots += 2;
+
+      Achievements.evaluate();
+    }
+  }
+
+  function catchOrb(i){
+    const s=App.state();
+    orbs.splice(i,1);
+    streak++;
+    s.stats.totalCatches++;
+    s.stats.bestStreak = Math.max(s.stats.bestStreak, streak);
+
+    const gain = Math.floor((10 + Math.min(60, streak)) * App.mult());
+    App.addCoins(gain, "Catch");
+    Audio.win();
+    addParticles(player.x+player.w/2, player.y, 10, "rgba(54,246,210,.55)");
+
+    if(streak%4===0){ shots++; Audio.cash(); }
+
+    Daily.addProgress("catch",1);
+    if(streak>=25) Daily.addProgress("streak",1);
+
+    document.getElementById("bestStreak").textContent = s.stats.bestStreak;
+    document.getElementById("totalCatches").textContent = s.stats.totalCatches;
+
+    App.save();
+    Achievements.evaluate();
+  }
+
+  function missPenalty(){
+    streak=0;
+    App.addCoins(-5, "Miss");
+    Audio.lose();
+    shake=6;
+  }
+
+  function hitBomb(i){
+    bombs.splice(i,1);
+    streak=0;
+    App.addCoins(-12, "Hit");
+    Audio.boom();
+    shake=10;
+    addParticles(player.x+player.w/2, player.y, 16, "rgba(255,78,106,.55)");
+  }
+
+  function updateLabels(){
+    document.getElementById("streak").textContent = String(streak);
+    document.getElementById("shots").textContent = String(shots);
+    document.getElementById("bossState").textContent = boss ? `${boss.hp}/${boss.maxHp}` : "—";
+  }
+
+  function pauseToggle(){
+    running=!running;
+    document.getElementById("pauseLabel").textContent = running ? "Pause" : "Resume";
+    Audio.click();
+  }
+
+  function resetRun(){
+    streak=0; shots=0;
+    orbs.length=0; bombs.length=0; bullets.length=0; particles.length=0;
+    boss=null; bossTimer=0;
+    UI.toast("Run Reset","Fresh run started.");
+    Audio.click();
+  }
+
+  function tick(){
+    if(!running){
+      draw();
+      requestAnimationFrame(tick);
+      return;
+    }
+
+    const s=App.state();
+    const {widen, magnet}=buffs();
+
+    player.w = 130 + widen;
+    player.h = 14;
+    player.y = H - 34;
+
+    if(keys["a"]||keys["arrowleft"]) player.vx -= player.accel;
+    if(keys["d"]||keys["arrowright"]) player.vx += player.accel;
+    player.vx *= 0.88;
+    player.vx = Util.clamp(player.vx, -player.max, player.max);
+    player.x += player.vx;
+    player.x = Util.clamp(player.x, 0, W-player.w);
+
+    spawnT++;
+    hazardT++;
+    bossTimer++;
+
+    const orbRate = Math.max(18, 34 - Math.floor(streak/8));
+    if(spawnT>=orbRate){ spawnOrb(); spawnT=0; }
+
+    const hazardRate = Util.clamp(150 - streak*1.3, 55, 150);
+    if(hazardT>=hazardRate){
+      if(Math.random()<0.65) spawnBomb();
+      hazardT=0;
+    }
+
+    if(!boss && ((streak>=18 && bossTimer>420) || bossTimer>1250)){
+      startBoss();
+      bossTimer=0;
+    }
+
+    // update orbs
+    for(let i=orbs.length-1;i>=0;i--){
+      const o=orbs[i];
+      if(magnet>0){
+        const target = player.x+player.w/2;
+        const dx=(target-o.x)*magnet;
+        o.x += Util.clamp(dx,-2.2,2.2);
+      }
+      o.y += o.vy;
+
+      if(o.y+o.r>=player.y && o.x>=player.x && o.x<=player.x+player.w){
+        catchOrb(i);
+        continue;
+      }
+      if(o.y>H+30){
+        orbs.splice(i,1);
+        missPenalty();
+      }
+    }
+
+    // bombs
+    for(let i=bombs.length-1;i>=0;i--){
+      const b=bombs[i];
+      b.y += b.vy;
+
+      if(b.y+b.r>=player.y && b.x>=player.x && b.x<=player.x+player.w){
+        hitBomb(i);
+        continue;
+      }
+      if(b.y>H+30) bombs.splice(i,1);
+    }
+
+    // boss actions
+    if(boss){
+      boss.x += boss.vx;
+      if(boss.x<boss.r || boss.x>W-boss.r) boss.vx*=-1;
+
+      boss.fireT++;
+      const fireRate = Math.max(22, 52 - s.stats.bossesDefeated*2);
+      if(boss.fireT>=fireRate){
+        boss.fireT=0;
+        bombs.push({x: boss.x + Util.rand(-60,60), y: boss.y+boss.r, r:10, vy: Util.rand(4.0,5.4)});
+        Audio.click();
+      }
+    }
+
+    // bullets
+    for(let i=bullets.length-1;i>=0;i--){
+      const bl=bullets[i];
+      bl.y += bl.vy;
+      if(bl.y<-30){ bullets.splice(i,1); continue; }
+      if(boss){
+        const dx=bl.x-boss.x, dy=bl.y-boss.y;
+        if(dx*dx+dy*dy <= boss.r*boss.r){
+          bullets.splice(i,1);
+          bossHit();
+        }
+      }
+    }
+
+    // particles
+    for(let i=particles.length-1;i>=0;i--){
+      const p=particles[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.12;
+      p.life -= 1;
+      if(p.life<=0) particles.splice(i,1);
+    }
+
+    updateLabels();
+    draw();
+    requestAnimationFrame(tick);
+  }
+
+  function draw(){
+    ctx.save();
+
+    // shake
+    if(shake>0){
+      ctx.translate(Util.rand(-shake,shake), Util.rand(-shake,shake));
+      shake*=0.86;
+      if(shake<0.6) shake=0;
+    }
+
+    ctx.clearRect(0,0,W,H);
+
+    // background glow
+    const g=ctx.createRadialGradient(W*0.5,H*0.05,40,W*0.5,H*0.15,Math.max(W,H));
+    g.addColorStop(0,"rgba(54,246,210,.06)");
+    g.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.fillStyle="rgba(0,0,0,.20)";
+    ctx.fillRect(0,0,W,H);
+    ctx.fillStyle=g;
+    ctx.fillRect(0,0,W,H);
+
+    // boss
+    if(boss){
+      ctx.beginPath(); ctx.arc(boss.x,boss.y,boss.r+10,0,Math.PI*2);
+      ctx.fillStyle="rgba(161,118,255,.08)"; ctx.fill();
+
+      ctx.beginPath(); ctx.arc(boss.x,boss.y,boss.r,0,Math.PI*2);
+      ctx.fillStyle="rgba(161,118,255,.25)"; ctx.fill();
+
+      // hp bar
+      const barW=230, barH=10;
+      const x=W/2-barW/2, y=18;
+      ctx.fillStyle="rgba(234,240,255,.06)";
+      ctx.fillRect(x,y,barW,barH);
+      const pct=Util.clamp(boss.hp/boss.maxHp,0,1);
+      ctx.fillStyle="rgba(54,246,210,.45)";
+      ctx.fillRect(x,y,barW*pct,barH);
+      ctx.strokeStyle="rgba(54,246,210,.22)";
+      ctx.strokeRect(x,y,barW,barH);
+    }
+
+    // orbs
+    for(const o of orbs){
+      ctx.beginPath(); ctx.arc(o.x,o.y,o.r,0,Math.PI*2);
+      ctx.fillStyle="rgba(255,211,106,.92)";
+      ctx.fill();
+      ctx.beginPath(); ctx.arc(o.x,o.y,o.r+7,0,Math.PI*2);
+      ctx.fillStyle="rgba(54,246,210,.04)";
+      ctx.fill();
+    }
+
+    // bombs
+    for(const b of bombs){
+      ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+      ctx.fillStyle="rgba(255,78,106,.82)";
+      ctx.fill();
+    }
+
+    // bullets
+    for(const bl of bullets){
+      ctx.beginPath(); ctx.arc(bl.x,bl.y,4,0,Math.PI*2);
+      ctx.fillStyle="rgba(234,240,255,.88)";
+      ctx.fill();
+    }
+
+    // paddle
+    ctx.fillStyle="rgba(54,246,210,.78)";
+    roundRect(ctx, player.x, player.y, player.w, player.h, 10);
+    ctx.fill();
+
+    // particles
+    for(const p of particles){
+      ctx.fillStyle=p.color;
+      ctx.fillRect(p.x,p.y,2,2);
+    }
+
+    // HUD
+    ctx.fillStyle="rgba(234,240,255,.72)";
+    ctx.font="14px system-ui";
+    ctx.fillText(`Streak: ${streak}   Shots: ${shots}   Bosses: ${App.state().stats.bossesDefeated}   Mult: x${App.mult().toFixed(2)}`, 12, H-12);
+
+    ctx.restore();
+
+    function roundRect(ctx,x,y,w,h,r){
+      const rr=Math.min(r,w/2,h/2);
+      ctx.beginPath();
+      ctx.moveTo(x+rr,y);
+      ctx.arcTo(x+w,y,x+w,y+h,rr);
+      ctx.arcTo(x+w,y+h,x,y+h,rr);
+      ctx.arcTo(x,y+h,x,y,rr);
+      ctx.arcTo(x,y,x+w,y,rr);
+      ctx.closePath();
+    }
+  }
+
+  function init(){
+    resize();
+    player.x=(W-player.w)/2;
+    requestAnimationFrame(tick);
+  }
+
+  return {init, resize, pauseToggle, resetRun};
+})();
+
+/* =========================
+   STATS VIEW
+========================= */
+const Stats = (() => {
+  function render(){
+    const s=App.state();
+    const econ = `
+      Coins: <b>${Util.fmt(s.coins)}</b><br>
+      Lifetime earned: <b>${Util.fmt(s.lifetime.earned)}</b><br>
+      Lifetime spent: <b>${Util.fmt(s.lifetime.spent)}</b><br>
+      Multiplier: <b>x${s.rebirth.mult.toFixed(2)}</b> · Rebirths: <b>${s.rebirth.count}</b>
+    `;
+    const game = `
+      Total catches: <b>${Util.fmt(s.stats.totalCatches)}</b><br>
+      Best streak: <b>${s.stats.bestStreak}</b><br>
+      Bosses defeated: <b>${s.stats.bossesDefeated}</b><br>
+      Boss hits: <b>${s.stats.bossHits}</b>
+    `;
+    const casino = `
+      Wins: <b>${s.stats.casinoWins}</b> · Losses: <b>${s.stats.casinoLosses}</b><br>
+      Best mines cashout: <b>${s.stats.mineBestCashout.toFixed(2)}x</b>
+    `;
+    const market = `
+      Trades: <b>${s.stats.marketTrades}</b><br>
+      Inventory items: <b>${s.inventory.length}</b><br>
+      Last market tick: <b>${new Date(s.market.lastUpdateAt).toLocaleTimeString()}</b>
+    `;
+    const work = `
+      Work clicks: <b>${Util.fmt(s.stats.workClicks)}</b><br>
+      Click lvl: <b>${s.work.clickLvl}</b> · Passive lvl: <b>${s.work.passiveLvl}</b>
+    `;
+    const time = `
+      Playtime: <b>${Util.prettyTime(s.meta.playtimeMs || 0)}</b><br>
+      Created: <b>${new Date(s.meta.createdAt).toLocaleString()}</b><br>
+      Last played: <b>${new Date(s.meta.lastPlayedAt).toLocaleString()}</b>
+    `;
+
+    document.getElementById("statEconomy").innerHTML=econ;
+    document.getElementById("statGame").innerHTML=game;
+    document.getElementById("statCasino").innerHTML=casino;
+    document.getElementById("statMarket").innerHTML=market;
+    document.getElementById("statWork").innerHTML=work;
+    document.getElementById("statTime").innerHTML=time;
+  }
+  return {render};
+})();
+
+/* =========================
+   BOOTSTRAP
+========================= */
+(function boot(){
+  App.loadFromSlot();
+  Market.render();
+  Casino.render();
+  Progress.render();
+  Stats.render();
+  Rebirth.render();
+  Daily.syncUI();
+  Game.init();
+
+  // market auto tick every 60s + refresh if market open
+  setInterval(()=>{
+    const s=App.state();
+    if(!s) return;
+    Market.tickPrices();
+    // if chart open, refresh chart
+    Chart.draw();
+    // if market view active, re-render prices
+    if(document.getElementById("market").classList.contains("active")) Market.render();
+  }, 60_000);
+
+  // periodic checks
+  setInterval(()=>Achievements.evaluate(), 2500);
+
+  // tiny easter eggs
+  console.log("%cECLIPSE UNIVERSE", "color:#36F6D2;font-weight:900;");
+  console.log("%cVirklund · 8600", "color:#FFD36A;font-weight:800;");
+})();
+</script>
+</body>
+</html>
